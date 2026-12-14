@@ -207,6 +207,16 @@ export async function setRegistration(enabled: boolean) {
     .where(eq(tables.settings.id, 1));
 }
 
+export async function updateAccountName(id: string, nextName: string) {
+  const updated = await db
+    .update(tables.users)
+    .set({ name: nextName })
+    .where(eq(tables.users.id, id))
+    .returning(userColumns);
+
+  return updated[0] ?? null;
+}
+
 /** Compare the verified hash and revoke other sessions in the same atomic batch. */
 export async function changeAccountPassword(
   user: string,

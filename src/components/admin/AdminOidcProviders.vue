@@ -2,12 +2,12 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import type { OidcProviderRecord, OidcProviderType } from "#shared/oidc";
 import { oidcProviderPresets, oidcProviderTypes } from "#shared/oidc";
-import QuietIcon from "./QuietIcon.vue";
+import QuietIcon from "~/components/QuietIcon.vue";
 import { confirmDialog } from "~/lib/dialogs";
 import {
-  oidcProvidersApi,
-  type OidcProviderInput,
-} from "~/lib/oidcProvidersApi";
+  adminApi,
+  type AdminOidcProviderInput as OidcProviderInput,
+} from "~/lib/adminApi";
 import { appOrigin, assetUrl } from "~/lib/runtime";
 
 const MAX_ICON_BYTES = 256 * 1024;
@@ -77,7 +77,7 @@ async function load() {
   loading.value = true;
   error.value = "";
   try {
-    providers.value = await oidcProvidersApi.list();
+    providers.value = await adminApi.oidcProviders.list();
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : "无法读取登录方式";
   } finally {
@@ -196,11 +196,12 @@ async function save() {
       autoRegister: form.autoRegister,
     };
 
-    if (editingId.value) await oidcProvidersApi.update(editingId.value, input);
-    else await oidcProvidersApi.create(input);
+    if (editingId.value)
+      await adminApi.oidcProviders.update(editingId.value, input);
+    else await adminApi.oidcProviders.create(input);
     // 图标单独上传：identity 已存在，失败时身份源仍可编辑重试。
     if (pendingIcon.value)
-      await oidcProvidersApi.uploadIcon(form.id, pendingIcon.value);
+      await adminApi.oidcProviders.uploadIcon(form.id, pendingIcon.value);
     closeDialog();
     await load();
   } catch (cause) {
@@ -224,7 +225,7 @@ async function toggleEnabled(provider: OidcProviderRecord, event: Event) {
   input.checked = provider.enabled;
   error.value = "";
   try {
-    replace(await oidcProvidersApi.update(provider.id, { enabled }));
+    replace(await adminApi.oidcProviders.update(provider.id, { enabled }));
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : "启用状态修改失败";
   }
@@ -241,7 +242,7 @@ async function remove(provider: OidcProviderRecord) {
   if (!confirmed) return;
   error.value = "";
   try {
-    await oidcProvidersApi.remove(provider.id);
+    await adminApi.oidcProviders.remove(provider.id);
     await load();
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : "删除失败，请重试";
@@ -342,7 +343,7 @@ onMounted(load);
       ref="dialog"
       class="oidc-dialog"
       aria-modal="true"
-      aria-label="身份源"
+      :aria-label="editingId ? '编辑身份源' : '新建身份源'"
       @cancel.prevent="closeDialog"
       @click.self="closeDialog"
     >

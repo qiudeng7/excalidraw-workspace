@@ -265,12 +265,13 @@ export async function purgeRecycleEntry(
   if (keys.length) await deleteSnapshots(keys);
 }
 
-export async function collectRecycleBin(
+export async function collectRecycleBinWithReport(
   namespace?: RoomNamespace,
   now = Date.now(),
 ) {
   const errors: unknown[] = [];
   const recordError = (error: unknown) => errors.push(error);
+  let purged = 0;
 
   await syncRecycleRooms(namespace, undefined, undefined, recordError);
   const deadline = new Date(now - RECYCLE_RETENTION).toISOString();
@@ -339,8 +340,10 @@ export async function collectRecycleBin(
       after = page.at(-1)!.id;
       for (const row of page) {
         try {
-          if (await markRecyclePurge(kind, row.id, undefined, now))
+          if (await markRecyclePurge(kind, row.id, undefined, now)) {
             await purgeRecycleEntry(kind, row.id, namespace);
+            purged++;
+          }
         } catch (error) {
           recordError(error);
         }
@@ -348,6 +351,17 @@ export async function collectRecycleBin(
     }
   }
 
-  if (errors.length)
-    throw new AggregateError(errors, "部分回收项目等待下次重试");
+  return { purged, errors };
+}
+
+export async function collectRecycleBin(
+  namespace?: RoomNamespace,
+  now = Date.now(),
+) {
+  const report = await collectRecycleBinWithReport(namespace, now);
+
+  if (report.errors.length)
+    throw new AggregateError(report.errors, "部分回收项目等待下次重试");
+
+  return report.purged;
 }

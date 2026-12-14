@@ -63,7 +63,7 @@ test("other tabs reuse shown progress while different accounts get their own ann
     await other.goto("/");
     await expect(other.locator(".excalidraw")).toBeVisible();
     await expect(
-      other.getByRole("button", { name: "设置", exact: true }),
+      other.getByRole("button", { name: "账号菜单", exact: true }),
     ).toBeEnabled();
     await expect(popup(other)).toHaveCount(0);
     f.mock.user.id = "other-user";

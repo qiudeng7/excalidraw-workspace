@@ -18,7 +18,10 @@ export async function nodeCommand(
   seed?: RoomState,
 ): Promise<unknown> {
   if (
-    !["recycle", "delete", "projection", "projectionAck"].includes(command.type)
+    !["recycle", "delete", "projection", "projectionAck"].includes(
+      command.type,
+    ) &&
+    !command.type.startsWith("admin")
   ) {
     const active = await db
       .select({ id: canvases.id, pending: canvases.recyclePending })
@@ -59,9 +62,17 @@ export async function nodeCommand(
     const result = execute(room, principal, command, Date.now());
 
     if (
-      ["access", "status", "view", "manage", "backup", "projection"].includes(
-        command.type,
-      )
+      [
+        "access",
+        "status",
+        "view",
+        "manage",
+        "backup",
+        "projection",
+        "adminInspect",
+        "adminView",
+        "adminBackup",
+      ].includes(command.type)
     )
       return result;
     const state = JSON.stringify(room);

@@ -140,6 +140,8 @@ export default defineNuxtConfig({
   },
   routeRules: {
     "/": { ssr: false },
+    "/admin": { ssr: false },
+    "/admin/**": { ssr: false },
     "/draw": { redirect: "/" },
     "/c/**": { ssr: false },
     "/share/**": { ssr: false },

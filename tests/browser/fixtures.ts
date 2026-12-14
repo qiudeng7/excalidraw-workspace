@@ -11,14 +11,7 @@ import { announcementKey } from "../../src/lib/releaseProgress";
 
 type Mode = "ok" | "unavailable" | "error" | "conflict";
 
-export const categories = [
-  "通用",
-  "账号",
-  "系统设置",
-  "调试",
-  "编辑器",
-  "更新日志",
-];
+export const categories = ["通用", "编辑器", "更新日志", "调试"];
 
 export async function editorState(page: Page) {
   // Read the real editor instance without adding a test hook to product code.
@@ -189,6 +182,18 @@ export const test = base.extend<{
         case "GET /api/session":
           data = { user };
           break;
+        case "PATCH /api/account/profile": {
+          const payload = request.postDataJSON();
+          const nextName =
+            typeof payload?.name === "string" ? payload.name.trim() : "";
+
+          if (!nextName || nextName.length > 100)
+            return fail(400, "INVALID_NAME", "名称需为 1–100 个字符");
+          user.name = nextName;
+          data = { user };
+          break;
+        }
+
         case "GET /api/user-settings":
           if (mock.mode === "unavailable")
             return fail(503, "TEST_UNAVAILABLE", "模拟云端读取失败");
@@ -314,13 +319,19 @@ export const test = base.extend<{
     const dialog = page.getByRole("dialog", { name: "设置", exact: true });
     const open = async () => {
       await expect(page.locator(".excalidraw")).toBeVisible();
-      const entry = page.getByRole("button", { name: "设置", exact: true });
+      const trigger = page.getByRole("button", {
+        name: "账号菜单",
+        exact: true,
+      });
 
-      if (!(await entry.isVisible()))
+      if (!(await trigger.isVisible()))
         await page
           .getByRole("button", { name: "切换工作空间侧边栏", exact: true })
           .click();
-      await entry.click();
+      await trigger.click();
+      const menu = page.getByRole("menu", { name: "账号菜单", exact: true });
+
+      await menu.getByRole("menuitem", { name: "设置", exact: true }).click();
       await expect(dialog).toBeVisible();
     };
     const close = async () => {

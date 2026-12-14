@@ -28,11 +28,10 @@ export interface AccountSessionController {
   user: Readonly<Ref<User | null>>;
   settingsResource: Readonly<Ref<UserSettingsResource | undefined>>;
   starting: Readonly<Ref<boolean>>;
-  settingsBusy: Readonly<Ref<boolean>>;
   initialize(): Promise<void>;
   authenticated(account: User): Promise<void>;
+  applyUser(next: User): void;
   logout(): Promise<void>;
-  toggleRegistration(event: Event): Promise<void>;
   flushSettings(): Promise<void>;
 }
 
@@ -48,7 +47,6 @@ export function useAccountSession({
   const user = ref<User | null>(null);
   const settingsResource = shallowRef<UserSettingsResource>();
   const starting = ref(true);
-  const settingsBusy = ref(false);
   let accountGeneration = 0;
 
   async function loadAccountSettings(account: User) {
@@ -126,6 +124,10 @@ export function useAccountSession({
     }
   }
 
+  function applyUser(next: User) {
+    user.value = next;
+  }
+
   async function logout() {
     await run(async () => {
       await editor.flush();
@@ -136,26 +138,6 @@ export function useAccountSession({
       clearWorkspace();
       bootstrap.value = await api.bootstrap();
     });
-  }
-
-  async function toggleRegistration(event: Event) {
-    if (!bootstrap.value) return;
-    const input = event.target as HTMLInputElement;
-    const enabled = input.checked;
-
-    input.checked = bootstrap.value.registrationEnabled;
-    settingsBusy.value = true;
-    reportError("");
-    try {
-      bootstrap.value = {
-        ...bootstrap.value,
-        registrationEnabled: await api.setRegistration(enabled),
-      };
-    } catch (cause) {
-      reportError(cause instanceof Error ? cause.message : "设置失败");
-    } finally {
-      settingsBusy.value = false;
-    }
   }
 
   onMounted(() => {
@@ -172,11 +154,10 @@ export function useAccountSession({
     user: shallowReadonly(user),
     settingsResource: shallowReadonly(settingsResource),
     starting: shallowReadonly(starting),
-    settingsBusy: shallowReadonly(settingsBusy),
     initialize,
     authenticated,
+    applyUser,
     logout,
-    toggleRegistration,
     flushSettings,
   };
 }

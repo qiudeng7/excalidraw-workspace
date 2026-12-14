@@ -10,6 +10,7 @@ import {
 
 export async function collectNodeRoomOrphans(now = Date.now()) {
   let after = "";
+  let deleted = 0;
 
   for (;;) {
     const rows = await db
@@ -19,7 +20,7 @@ export async function collectNodeRoomOrphans(now = Date.now()) {
       .orderBy(asc(collaborationRooms.id))
       .limit(10);
 
-    if (!rows.length) return;
+    if (!rows.length) return deleted;
     for (const row of rows) {
       const room = JSON.parse(row.state) as RoomState;
       const referenced = referencedRoomObjects(room);
@@ -39,7 +40,11 @@ export async function collectNodeRoomOrphans(now = Date.now()) {
           )
           .map((object) => object.pathname);
 
-        if (orphans.length) await blob.del(orphans);
+        if (orphans.length) {
+          await blob.del(orphans);
+          deleted += orphans.length;
+        }
+
         cursor = page.hasMore ? page.cursor : undefined;
         if (page.hasMore && !cursor)
           throw new Error("Missing room blob cursor");

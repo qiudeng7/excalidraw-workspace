@@ -102,12 +102,12 @@ export async function requireUser(
   );
 }
 
-/** 仅管理员可管理登录方式等服务级设置。 */
+/** 仅管理员可访问管理后台与服务级管理接口。 */
 export async function requireAdministrator(event: H3Event): Promise<User> {
   const user = await requireUser(event);
 
   if (user.role !== "admin")
-    return fail(403, "FORBIDDEN", "仅管理员可以修改登录方式");
+    return fail(403, "FORBIDDEN", "仅管理员可以访问管理后台");
 
   return user;
 }

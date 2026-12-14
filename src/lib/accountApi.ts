@@ -18,12 +18,12 @@ export interface AccountApi {
     credentials: Credentials,
   ): Promise<User>;
   logout(): Promise<void>;
+  updateProfile(userId: string, name: string): Promise<User>;
   changePassword(
     userId: string,
     currentPassword: string,
     newPassword: string,
   ): Promise<void>;
-  setRegistration(enabled: boolean): Promise<boolean>;
 }
 
 /** Browser navigation target for one identity provider (a redirect flow, not a fetch). */
@@ -44,13 +44,14 @@ export const accountApi: AccountApi = {
   logout: async () => {
     await api("/api/logout", { method: "POST", body: "{}" });
   },
-  setRegistration: async (enabled) =>
+  updateProfile: async (userId, name) =>
     (
-      await api<{ registrationEnabled: boolean }>("/api/admin/settings", {
+      await api<{ user: User }>("/api/account/profile", {
         method: "PATCH",
-        body: JSON.stringify({ registrationEnabled: enabled }),
+        headers: { "X-Account-Owner": userId },
+        body: JSON.stringify({ name }),
       })
-    ).registrationEnabled,
+    ).user,
   changePassword: async (userId, currentPassword, newPassword) => {
     await api("/api/account/password", {
       method: "PUT",

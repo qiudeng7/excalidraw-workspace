@@ -73,14 +73,12 @@ async function directory(
 async function assertLayout(page: Page) {
   const bottom = page.locator(".sidebar-bottom");
   const recycle = bottom.getByRole("button", { name: "回收站", exact: true });
-  const settings = bottom.getByRole("button", { name: "设置", exact: true });
   const header = page.locator(".workspace-picker");
   const beforeHeader = (await header.boundingBox())!;
   const beforeBottom = (await bottom.boundingBox())!;
 
   await expect(bottom).toBeVisible();
   await expect(recycle).toBeInViewport({ ratio: 1 });
-  await expect(settings).toBeInViewport({ ratio: 1 });
   await expect(accountTrigger(page)).toBeInViewport({ ratio: 1 });
   const bounds = await scrollArea(page).boundingBox();
 
@@ -88,12 +86,6 @@ async function assertLayout(page: Page) {
     beforeHeader.y + beforeHeader.height - 1,
   );
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(beforeBottom.y + 1);
-  const actionBounds = await Promise.all([
-    recycle.boundingBox(),
-    settings.boundingBox(),
-  ]);
-
-  expect(Math.abs(actionBounds[0]!.y - actionBounds[1]!.y)).toBeLessThan(2);
   await scrollBottom(page);
   await renderFrames(page);
   expect((await header.boundingBox())!.y).toBeCloseTo(beforeHeader.y, 0);
@@ -167,7 +159,6 @@ for (const viewport of [
           for (const button of [
             accountTrigger(page),
             page.getByRole("button", { name: "回收站", exact: true }),
-            page.getByRole("button", { name: "设置", exact: true }),
           ]) {
             expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(
               44,

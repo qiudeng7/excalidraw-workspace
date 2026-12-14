@@ -1,22 +1,60 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useTheme, type ThemePreference } from "~/composables/useTheme";
 import QuietIcon from "./QuietIcon.vue";
 
-const props = defineProps<{ name: string; email: string; locked: boolean }>();
-const emit = defineEmits<{ logout: [] }>();
+const props = withDefaults(
+  defineProps<{
+    name: string;
+    email: string;
+    locked: boolean;
+    role?: "admin" | "user";
+    settingsDisabled?: boolean;
+    embedded?: boolean;
+  }>(),
+  { role: "user", settingsDisabled: false, embedded: false },
+);
+const emit = defineEmits<{
+  logout: [];
+  "open-settings": [];
+  "open-admin": [];
+}>();
+const { preference, setPreference } = useTheme();
+const themeOptions: {
+  value: ThemePreference;
+  label: string;
+  icon: string;
+}[] = [
+  { value: "light", label: "浅色", icon: "sun" },
+  { value: "dark", label: "深色", icon: "moon" },
+  { value: "system", label: "跟随系统", icon: "monitor" },
+];
+const MENU_WIDTH = 252;
+const VIEWPORT_MARGIN = 8;
+const MENU_GAP = 4;
 const trigger = ref<HTMLButtonElement>();
 const menu = ref<HTMLElement>();
 const open = ref(false);
 const left = ref(8);
-const bottom = ref(8);
+const top = ref<number | null>(null);
+const bottom = ref<number | null>(null);
 const maxHeight = ref(200);
+
+function menuItems() {
+  return Array.from(
+    menu.value?.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not(:disabled), [role="menuitemradio"]:not(:disabled)',
+    ) ?? [],
+  );
+}
+
 const close = (restore = true) => {
   open.value = false;
   if (restore) {
     trigger.value?.focus({ preventScroll: true });
   }
 };
-const show = async () => {
+const show = async (focusLast = false) => {
   if (props.locked) {
     return;
   }
@@ -27,27 +65,60 @@ const show = async () => {
     return;
   }
 
-  left.value = Math.max(8, Math.min(bounds.left, window.innerWidth - 248));
-  bottom.value = window.innerHeight - bounds.top + 4;
-  maxHeight.value = Math.max(44, bounds.top - 12);
+  left.value = Math.max(
+    VIEWPORT_MARGIN,
+    Math.min(bounds.left, window.innerWidth - MENU_WIDTH - VIEWPORT_MARGIN),
+  );
+  const spaceAbove = bounds.top - MENU_GAP - VIEWPORT_MARGIN;
+  const spaceBelow =
+    window.innerHeight - bounds.bottom - MENU_GAP - VIEWPORT_MARGIN;
+
+  if (spaceAbove >= spaceBelow) {
+    top.value = null;
+    bottom.value = window.innerHeight - bounds.top + MENU_GAP;
+    maxHeight.value = Math.max(0, spaceAbove);
+  } else {
+    bottom.value = null;
+    top.value = bounds.bottom + MENU_GAP;
+    maxHeight.value = Math.max(0, spaceBelow);
+  }
+
   open.value = true;
   await nextTick();
-  (
-    menu.value?.querySelector<HTMLButtonElement>("button:not(:disabled)") ??
-    menu.value
-  )?.focus({ preventScroll: true });
+  const items = menuItems();
+  const target = focusLast ? items[items.length - 1] : items[0];
+
+  (target ?? menu.value)?.focus({ preventScroll: true });
 };
 const keyDown = (event: KeyboardEvent) => {
   event.stopPropagation();
   if (["Escape", "Tab"].includes(event.key)) {
     event.preventDefault();
     close();
-  } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-    event.preventDefault();
-    menu.value
-      ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
-      ?.focus();
+
+    return;
   }
+
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+    return;
+  }
+
+  event.preventDefault();
+  const items = menuItems();
+
+  if (!items.length) {
+    return;
+  }
+
+  const index = items.indexOf(document.activeElement as HTMLElement);
+  let next = 0;
+
+  if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = items.length - 1;
+  else if (event.key === "ArrowDown")
+    next = index < 0 ? 0 : (index + 1) % items.length;
+  else next = index <= 0 ? items.length - 1 : index - 1;
+  items[next]?.focus();
 };
 const outside = (event: PointerEvent) => {
   const target = event.target as Node;
@@ -65,6 +136,14 @@ const logout = () => {
   close();
   emit("logout");
 };
+const openSettings = () => {
+  close();
+  emit("open-settings");
+};
+const openAdmin = () => {
+  close();
+  emit("open-admin");
+};
 const reposition = () => {
   if (open.value) {
     close();
@@ -75,6 +154,14 @@ watch(
   () => props.locked,
   (locked) => {
     if (locked) {
+      close(false);
+    }
+  },
+);
+watch(
+  () => props.embedded,
+  (embedded) => {
+    if (embedded) {
       close(false);
     }
   },
@@ -101,8 +188,8 @@ onBeforeUnmount(() => {
     :disabled="locked"
     :title="name || email"
     @click="open ? close() : show()"
-    @keydown.down.stop.prevent="show"
-    @keydown.up.stop.prevent="show"
+    @keydown.down.stop.prevent="show()"
+    @keydown.up.stop.prevent="show(true)"
   >
     <span class="avatar">{{ (name || email).slice(0, 1).toUpperCase() }}</span>
     <span class="account-name">{{ name || email }}</span>
@@ -119,7 +206,8 @@ onBeforeUnmount(() => {
       tabindex="-1"
       :style="{
         left: `${left}px`,
-        bottom: `${bottom}px`,
+        top: top === null ? undefined : `${top}px`,
+        bottom: bottom === null ? undefined : `${bottom}px`,
         maxHeight: `${maxHeight}px`,
       }"
       @keydown="keyDown"
@@ -128,6 +216,50 @@ onBeforeUnmount(() => {
         <strong>{{ name || email }}</strong
         ><span>{{ email }}</span>
       </div>
+      <div
+        v-if="!embedded"
+        class="theme-setting"
+        role="group"
+        aria-labelledby="sidebar-account-theme-label"
+      >
+        <span id="sidebar-account-theme-label" class="theme-label"
+          >外观主题</span
+        >
+        <div class="theme-options">
+          <button
+            v-for="option in themeOptions"
+            :key="option.value"
+            type="button"
+            class="theme-option"
+            role="menuitemradio"
+            :aria-checked="preference === option.value"
+            :title="option.label"
+            @click="setPreference(option.value)"
+          >
+            <QuietIcon :name="option.icon" :size="14" /><span>{{
+              option.label
+            }}</span>
+          </button>
+        </div>
+      </div>
+      <div class="account-menu-divider" role="separator" />
+      <button
+        type="button"
+        role="menuitem"
+        :disabled="settingsDisabled"
+        @click="openSettings"
+      >
+        <QuietIcon name="settings" :size="16" />设置
+      </button>
+      <button
+        v-if="!embedded && role === 'admin'"
+        type="button"
+        role="menuitem"
+        :disabled="locked"
+        @click="openAdmin"
+      >
+        <QuietIcon name="shield" :size="16" />管理后台
+      </button>
       <button type="button" role="menuitem" :disabled="locked" @click="logout">
         <QuietIcon name="logout" :size="16" />退出登录
       </button>
@@ -152,8 +284,8 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .account-trigger:hover,
-.account-menu button:hover,
-.account-menu button:focus-visible {
+.account-menu > button:not(:disabled):hover,
+.account-menu > button:not(:disabled):focus-visible {
   background: var(--app-hover);
 }
 .account-trigger:focus-visible,
@@ -190,7 +322,7 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 1000;
   box-sizing: border-box;
-  width: 240px;
+  width: 252px;
   max-width: calc(100vw - 16px);
   overflow: auto;
   padding: 5px;
@@ -230,5 +362,59 @@ onBeforeUnmount(() => {
   font-size: 12px;
   text-align: left;
   cursor: pointer;
+}
+.account-menu button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.theme-setting {
+  padding: 4px 5px 2px;
+}
+.theme-label {
+  display: block;
+  padding: 4px 3px 8px;
+  color: var(--app-muted);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+.theme-options {
+  display: flex;
+  gap: 4px;
+}
+.account-menu .theme-option {
+  flex: 1;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  min-height: 34px;
+  padding: 6px 4px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface);
+  color: var(--app-muted);
+  font-size: 11px;
+}
+.account-menu .theme-option > span {
+  white-space: nowrap;
+}
+.account-menu .theme-option:hover {
+  background: var(--app-hover);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
+}
+.account-menu .theme-option[aria-checked="true"] {
+  background: var(--app-selected);
+  border-color: var(--app-border-strong);
+  color: var(--app-selected-text);
+  font-weight: 600;
+}
+.account-menu .theme-option[aria-checked="true"]:hover,
+.account-menu .theme-option[aria-checked="true"]:focus-visible {
+  background: var(--app-selected);
+}
+.account-menu-divider {
+  height: 1px;
+  margin: 5px 3px;
+  background: var(--app-border);
 }
 </style>

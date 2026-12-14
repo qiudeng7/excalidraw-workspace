@@ -205,7 +205,23 @@ export type Command =
       expectedAccessRevision: number;
     }
   | { type: "projection" }
-  | { type: "projectionAck"; revision: number };
+  | { type: "projectionAck"; revision: number }
+  | { type: "adminInspect" }
+  | { type: "adminView" }
+  | { type: "adminBackup" }
+  | { type: "adminRemoveMember"; userId: string }
+  | { type: "adminClearMembers" }
+  | { type: "adminRemoveLink"; id: string }
+  | { type: "adminClearLinks" }
+  | { type: "adminRemoveVersion"; id: string }
+  | { type: "adminDelete" }
+  | {
+      type: "adminRecycle";
+      deletedAt: string | null;
+      revision: number;
+      epoch: string;
+    }
+  | { type: "adminRename"; name: string };
 
 /** Executes on a transaction-local copy. The adapter persists before returning/broadcasting. */
 export function execute(
@@ -229,6 +245,123 @@ export function execute(
     if (room.accessRevision === command.revision) room.directoryPending = false;
 
     return { ok: true };
+  }
+
+  if (command.type.startsWith("admin")) {
+    if (!principal.admin) reject("FORBIDDEN", "需要管理员权限", 403);
+    switch (command.type) {
+      case "adminInspect":
+        return {
+          id: room.id,
+          ownerId: room.ownerId,
+          name: room.name,
+          epoch: room.epoch,
+          seq: room.seq,
+          accessRevision: room.accessRevision,
+          deleted: room.deleted,
+          recycledAt: room.recycledAt ?? null,
+          elementCount: room.scene.elements.filter(
+            (element) => !element.isDeleted,
+          ).length,
+          members: room.members,
+          links: room.links.map(({ secretHash: _, ...link }) => link),
+          versions: room.versions,
+          files: Object.values(room.scene.files),
+        };
+      case "adminView":
+        if (room.deleted) reject("CANVAS_DELETED", "画布已彻底删除", 410);
+
+        return view(
+          room,
+          {
+            epoch: room.epoch,
+            principalId: principal.userId
+              ? `user:${principal.userId}`
+              : "admin",
+            name: principal.name,
+            grantId: "admin",
+            role: "viewer",
+            viewMode: "latest",
+            accessRevision: room.accessRevision,
+          },
+          now,
+        );
+      case "adminBackup":
+        return exportRoom(room, now);
+      case "adminRemoveMember":
+        room.directoryPending = true;
+        room.members = room.members.filter(
+          (member) => member.userId !== command.userId,
+        );
+        room.accessRevision++;
+
+        return { ok: true };
+      case "adminClearMembers":
+        room.directoryPending = true;
+        room.members = [];
+        room.accessRevision++;
+
+        return { ok: true };
+      case "adminRemoveLink":
+        room.links = room.links.filter((link) => link.id !== command.id);
+        for (const [key, capability] of Object.entries(room.capabilities))
+          if (capability.linkId === command.id) delete room.capabilities[key];
+        room.accessRevision++;
+
+        return { ok: true };
+      case "adminClearLinks":
+        room.links = [];
+        room.capabilities = {};
+        room.accessRevision++;
+
+        return { ok: true };
+      case "adminRemoveVersion":
+        room.versions = room.versions.filter(
+          (version) => version.id !== command.id,
+        );
+        room.accessRevision++;
+
+        return { ok: true };
+      case "adminRename":
+        room.name = command.name;
+        room.directoryPending = true;
+        room.accessRevision++;
+
+        return { ok: true };
+      case "adminRecycle":
+        if (room.deleted) reject("CANVAS_DELETED", "画布已彻底删除", 410);
+        if (command.revision <= (room.recycleRevision ?? 0))
+          return { ok: true };
+        if (!command.deletedAt) {
+          room.epoch = command.epoch;
+          room.seq = 0;
+          room.minMergeSeq = 0;
+          room.operations = {};
+          room.clients = {};
+        }
+
+        room.recycledAt = command.deletedAt;
+        room.recycleRevision = command.revision;
+        room.tickets = {};
+        room.directoryPending = true;
+        room.accessRevision++;
+
+        return { ok: true };
+      case "adminDelete":
+        room.deleted = true;
+        room.members = [];
+        room.links = [];
+        room.capabilities = {};
+        room.scene = { elements: [], appState: {}, files: {} };
+        room.versions = [];
+        room.operations = {};
+        room.clients = {};
+        room.tickets = {};
+        room.directoryPending = true;
+        room.accessRevision++;
+
+        return { ok: true };
+    }
   }
 
   // Catalog-owned reversible suspension. Keep grants and assets until final deletion.

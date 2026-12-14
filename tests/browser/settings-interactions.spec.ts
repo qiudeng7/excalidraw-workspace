@@ -88,7 +88,6 @@ test("modal isolates canvas shortcuts and clipboard while inputs accept Chinese 
         );
     });
   expect(await editorState(page)).toEqual(before);
-  await f.dialog.getByRole("tab", { name: "账号", exact: true }).click();
   const password = f.dialog.getByLabel("原密码", { exact: true });
 
   await password.fill("隔离中文输入");

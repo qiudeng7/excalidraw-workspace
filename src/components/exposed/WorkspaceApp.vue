@@ -284,11 +284,10 @@ const {
   user,
   settingsResource,
   starting,
-  settingsBusy,
   initialize,
   authenticated,
+  applyUser,
   logout,
-  toggleRegistration,
   flushSettings,
 } = account;
 const { document, current, resources, saveState, loadingCanvas } =
@@ -535,6 +534,21 @@ async function flush() {
     );
 
     return false;
+  }
+}
+
+function openSettings() {
+  if (interactionLocked.value || !settingsResource.value) return;
+  settingsOpen.value = true;
+}
+
+async function openAdmin() {
+  try {
+    await navigateTo("/admin");
+  } catch (cause) {
+    operation.reportError(
+      cause instanceof Error ? cause.message : "无法打开管理后台",
+    );
   }
 }
 
@@ -873,30 +887,30 @@ async function flushForShare() {
               class="shared-list"
               :aria-busy="sharedLoading"
             >
-              <component
-                :is="embedded ? 'a' : 'NuxtLink'"
-                v-for="item in shared"
-                :key="item.id"
-                v-bind="
-                  embedded
-                    ? {
-                        href: '#',
-                        onClick: (e: Event) => {
-                          e.preventDefault();
-                          void openCanvas(item.id);
-                        },
-                      }
-                    : { to: `/c/${item.id}` }
-                "
-                :title="item.name"
-                ><QuietIcon name="canvas" :size="15" /><span>{{
-                  item.name
-                }}</span
-                ><QuietIcon
-                  v-if="item.role === 'editor'"
-                  name="edit"
-                  :size="12"
-              /></component>
+              <template v-for="item in shared" :key="item.id">
+                <a
+                  v-if="embedded"
+                  href="#"
+                  :title="item.name"
+                  @click.prevent="openCanvas(item.id)"
+                  ><QuietIcon name="canvas" :size="15" /><span>{{
+                    item.name
+                  }}</span
+                  ><QuietIcon
+                    v-if="item.role === 'editor'"
+                    name="edit"
+                    :size="12"
+                /></a>
+                <NuxtLink v-else :to="`/c/${item.id}`" :title="item.name"
+                  ><QuietIcon name="canvas" :size="15" /><span>{{
+                    item.name
+                  }}</span
+                  ><QuietIcon
+                    v-if="item.role === 'editor'"
+                    name="edit"
+                    :size="12"
+                /></NuxtLink>
+              </template>
               <p v-if="!shared.length" class="sidebar-empty">
                 {{
                   sharedLoading
@@ -934,33 +948,26 @@ async function flushForShare() {
           </button>
         </div>
         <div class="sidebar-bottom">
-          <div class="sidebar-actions">
-            <button
-              type="button"
-              class="settings-entry recycle-entry"
-              aria-haspopup="dialog"
-              :aria-expanded="recycleOpen"
-              :disabled="interactionLocked"
-              @click="recycleOpen = true"
-            >
-              <QuietIcon name="trash" :size="16" /><span>回收站</span>
-            </button>
-            <button
-              type="button"
-              class="settings-entry"
-              aria-haspopup="dialog"
-              :aria-expanded="settingsOpen"
-              :disabled="interactionLocked || !settingsResource"
-              @click="settingsOpen = true"
-            >
-              <QuietIcon name="settings" :size="16" /><span>设置</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            class="settings-entry recycle-entry"
+            aria-haspopup="dialog"
+            :aria-expanded="recycleOpen"
+            :disabled="interactionLocked"
+            @click="recycleOpen = true"
+          >
+            <QuietIcon name="trash" :size="16" /><span>回收站</span>
+          </button>
           <SidebarAccountMenu
             :name="user.name"
             :email="user.email"
             :locked="interactionLocked"
+            :role="user.role"
+            :settings-disabled="!settingsResource"
+            :embedded="embedded"
             @logout="logout"
+            @open-settings="openSettings"
+            @open-admin="openAdmin"
           />
         </div>
       </aside>
@@ -1257,11 +1264,8 @@ async function flushForShare() {
         v-if="settingsOpen && settingsResource"
         :resource="settingsResource"
         :user="user"
-        :registration-enabled="bootstrap.registrationEnabled"
         :password-enabled="bootstrap.authMethods?.local ?? true"
-        :registration-busy="settingsBusy"
-        :system-error="error"
-        @registration-change="toggleRegistration"
+        @user-updated="applyUser"
         @release-shown="releaseShown"
         @close="settingsOpen = false"
       />
@@ -1907,19 +1911,18 @@ async function flushForShare() {
 }
 .sidebar-bottom {
   flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   padding: 5px 0;
   border-top: 1px solid var(--line);
 }
-.sidebar-actions {
-  display: flex;
-  gap: 4px;
-}
 .settings-entry {
   display: flex;
-  flex: 1;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  width: 100%;
   min-height: 38px;
   padding: 7px 8px;
   border: 0;

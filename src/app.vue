@@ -6,6 +6,8 @@ const route = useRoute();
   <header
     v-if="
       route.path !== '/' &&
+      route.path !== '/admin' &&
+      !route.path.startsWith('/admin/') &&
       !route.path.startsWith('/c/') &&
       !route.path.startsWith('/share/')
     "

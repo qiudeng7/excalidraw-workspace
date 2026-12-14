@@ -24,7 +24,7 @@ test("save failure is visible in every category and survives reopening until ret
   f.mock.mode = "ok";
   await f.dialog.getByRole("button", { name: "重试同步", exact: true }).click();
   await expect(
-    f.dialog.getByText("设置更改即时生效", { exact: true }),
+    f.dialog.getByText("账户资料与密码在提交后生效", { exact: true }),
   ).toBeVisible();
 });
 
@@ -51,7 +51,7 @@ for (const choice of ["采用云端设置", "保存当前设置"]) {
     await f.dialog.getByRole("tab", { name: "通用", exact: true }).click();
     await f.dialog.getByRole("button", { name: choice, exact: true }).click();
     await expect(
-      f.dialog.getByText("设置更改即时生效", { exact: true }),
+      f.dialog.getByText("账户资料与密码在提交后生效", { exact: true }),
     ).toBeVisible();
     await f.dialog.getByRole("tab", { name: "编辑器", exact: true }).click();
     await expect(
@@ -77,12 +77,12 @@ test("unloaded cloud settings remain visible in every category and reload from a
     ).toBeVisible();
   }
 
-  await f.dialog.getByRole("tab", { name: "账号", exact: true }).click();
+  await f.dialog.getByRole("tab", { name: "通用", exact: true }).click();
   f.mock.mode = "ok";
   await f.dialog
     .getByRole("button", { name: "重新读取设置", exact: true })
     .click();
   await expect(
-    f.dialog.getByText("使用原密码验证身份后修改密码", { exact: true }),
+    f.dialog.getByText("账户资料与密码在提交后生效", { exact: true }),
   ).toBeVisible();
 });

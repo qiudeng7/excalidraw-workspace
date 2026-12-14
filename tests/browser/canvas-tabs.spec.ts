@@ -760,11 +760,12 @@ test("tab strip fits a narrow viewport and follows theme tokens", async ({
   await tabsFixture(page, true);
   await openCanvas(page, "b");
   await page.screenshot({ path: "/tmp/canvas-tabs-light.png" });
-  await workspace.open();
-  await page.getByRole("tab", { name: "通用", exact: true }).click();
-  await page.getByRole("button", { name: /外观主题：/ }).click();
-  await page.getByRole("option", { name: "深色", exact: true }).click();
-  await workspace.close();
+  await page.getByRole("button", { name: "账号菜单", exact: true }).click();
+  await page
+    .getByRole("menu", { name: "账号菜单", exact: true })
+    .getByRole("menuitemradio", { name: "深色", exact: true })
+    .click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.screenshot({ path: "/tmp/canvas-tabs-dark.png" });
   await page.setViewportSize({ width: 390, height: 844 });

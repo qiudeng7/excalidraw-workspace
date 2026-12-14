@@ -1254,7 +1254,11 @@ test("协作箭头高亮开关即时生效并持久化，不改变共享元素�
     await page.screenshot({
       path: testInfo.outputPath("collaboration-on.png"),
     });
-    await page.getByRole("button", { name: "设置", exact: true }).click();
+    await page.getByRole("button", { name: "账号菜单", exact: true }).click();
+    await page
+      .getByRole("menu", { name: "账号菜单", exact: true })
+      .getByRole("menuitem", { name: "设置", exact: true })
+      .click();
     const dialog = page.getByRole("dialog", { name: "设置", exact: true });
 
     await dialog.getByRole("tab", { name: "编辑器", exact: true }).click();
@@ -1384,7 +1388,11 @@ test("协作编辑器即时应用 Ctrl 多选开关，独立选择不写入共�
     expect((await call(owner.context, baseURL!, owner.id, "view")).seq).toBe(
       before.seq,
     );
-    await page.getByRole("button", { name: "设置", exact: true }).click();
+    await page.getByRole("button", { name: "账号菜单", exact: true }).click();
+    await page
+      .getByRole("menu", { name: "账号菜单", exact: true })
+      .getByRole("menuitem", { name: "设置", exact: true })
+      .click();
     const dialog = page.getByRole("dialog", { name: "设置", exact: true });
 
     await dialog.getByRole("tab", { name: "编辑器", exact: true }).click();

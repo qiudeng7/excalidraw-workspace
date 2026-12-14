@@ -457,9 +457,13 @@ export const useDirectoryTree = (options: DirectoryTreeDependencies) => {
       ancestry.value = result.ancestors;
   };
   const open = async (item: DirectoryNode) => {
-    if (options.locked.value || busy.value) return;
-    if (item.kind === "folder") await toggle(item);
-    else await options.open(item.canvas);
+    if (busy.value) return;
+    if (item.kind === "folder") {
+      if (options.locked.value) return;
+      await toggle(item);
+    } else {
+      await options.open(item.canvas);
+    }
   };
   const create = async (
     kind: NodeRef["kind"],

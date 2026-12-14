@@ -34,6 +34,17 @@ const paths: Record<string, string> = {
   folder: "M3 5h7l2 3h9v12H3Z",
   cloud:
     "M7 18H6a4 4 0 1 1 .5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9h-1M12 12v8m-3-3 3 3 3-3",
+  shield: "M12 3 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z",
+  eye: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+  download: "M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3",
+  layers: "m12 3 9 4.5-9 4.5-9-4.5L12 3Zm-9 9 9 4.5 9-4.5M3 16.5 12 21l9-4.5",
+  clock: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+  key: "M15 7a4 4 0 1 1-3.8 5.2L4 19v2h3v-2h2v-2h2l1.8-1.8A4 4 0 0 1 15 7Z",
+  database:
+    "M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3Zm0 0v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6m-16 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
+  search: "m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z",
+  back: "M19 12H5m5 5-5-5 5-5",
+  restore: "M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5",
 };
 const path = computed(() => paths[props.name] ?? paths.canvas);
 </script>

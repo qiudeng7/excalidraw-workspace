@@ -81,9 +81,17 @@ export class CanvasRoom extends Server<Environment> {
 
       if (
         stored &&
-        ["access", "status", "view", "manage", "backup", "projection"].includes(
-          command.type,
-        )
+        [
+          "access",
+          "status",
+          "view",
+          "manage",
+          "backup",
+          "projection",
+          "adminInspect",
+          "adminView",
+          "adminBackup",
+        ].includes(command.type)
       )
         return result;
       const serialized = JSON.stringify(room);
@@ -197,7 +205,8 @@ export class CanvasRoom extends Server<Environment> {
       if (
         !["recycle", "delete", "projection", "projectionAck"].includes(
           command.type,
-        )
+        ) &&
+        !command.type.startsWith("admin")
       )
         await this.requireActiveCatalog();
       const result = this.transaction(principal, command, seed);
@@ -212,14 +221,25 @@ export class CanvasRoom extends Server<Environment> {
           "recycle",
           "restore",
           "rename",
+          "adminRemoveMember",
+          "adminClearMembers",
+          "adminDelete",
+          "adminRecycle",
+          "adminRename",
         ].includes(command.type)
       )
         await this.projectDirectory();
       if (
         seed ||
-        ["asset", "publish", "removeVersion", "delete", "restore"].includes(
-          command.type,
-        )
+        [
+          "asset",
+          "publish",
+          "removeVersion",
+          "delete",
+          "restore",
+          "adminRemoveVersion",
+          "adminDelete",
+        ].includes(command.type)
       ) {
         const gcAt =
           (await this.ctx.storage.get<number>("gcAt")) ??
@@ -301,12 +321,20 @@ export class CanvasRoom extends Server<Environment> {
         "restore",
         "rename",
         "delete",
+        "adminRemoveMember",
+        "adminClearMembers",
+        "adminRemoveLink",
+        "adminClearLinks",
+        "adminRemoveVersion",
+        "adminDelete",
+        "adminRecycle",
+        "adminRename",
       ].includes(command.type)
     )
       return;
     for (const socket of this.getConnections<SocketState>()) {
       if (!(await this.authorizeSocket(socket))) continue;
-      if (command.type === "rename")
+      if (command.type === "rename" || command.type === "adminRename")
         this.sendText(socket, JSON.stringify({ type: "RESYNC" }));
       if (command.type === "update") {
         const message = JSON.stringify(result);

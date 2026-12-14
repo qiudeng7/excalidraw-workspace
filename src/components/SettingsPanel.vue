@@ -18,9 +18,8 @@ import {
   readLegacyRenderingOptions,
 } from "~/lib/settingsControls";
 import QuietIcon from "./QuietIcon.vue";
-import ThemeSwitcher from "./ThemeSwitcher.vue";
 import AccountPasswordForm from "./AccountPasswordForm.vue";
-import OidcProvidersPanel from "./OidcProvidersPanel.vue";
+import AccountProfileForm from "./AccountProfileForm.vue";
 import ReleaseNotes from "./ReleaseNotes.vue";
 import { currentRelease } from "~/data/releases";
 import { assetUrl } from "~/lib/runtime";
@@ -31,35 +30,26 @@ const props = withDefaults(
     user: User;
     /** False when local accounts are disabled; hides the password form. */
     passwordEnabled?: boolean;
-    registrationEnabled: boolean;
-    registrationBusy: boolean;
-    systemError: string;
   }>(),
   { passwordEnabled: true },
 );
 const emit = defineEmits<{
   close: [];
-  "registration-change": [event: Event];
+  "user-updated": [user: User];
   "release-shown": [owner: string];
 }>();
-const sectionDefinitions = [
+const sections = [
   {
     key: "general",
     label: "通用",
     icon: "settings",
-    description: "调整外观与日常使用偏好。",
+    description: "管理账户资料与日常使用偏好。",
   },
   {
     key: "features",
     label: "编辑器",
     icon: "edit",
     description: "调整 Excalidraw 编辑器的扩展功能与默认样式。",
-  },
-  {
-    key: "account",
-    label: "账号",
-    icon: "user",
-    description: "管理你的登录密码。",
   },
   {
     key: "updates",
@@ -73,25 +63,13 @@ const sectionDefinitions = [
     icon: "monitor",
     description: "调整屏幕采样和渲染方式。",
   },
-  {
-    key: "system",
-    label: "系统设置",
-    icon: "server",
-    description: "管理注册与登录方式。",
-  },
 ] as const;
 
-type Section = (typeof sectionDefinitions)[number]["key"];
-
-const sections = computed(() =>
-  sectionDefinitions.filter(
-    (item) => item.key !== "system" || props.user.role === "admin",
-  ),
-);
+type Section = (typeof sections)[number]["key"];
 
 const section = ref<Section>("general");
 const current = computed(() =>
-  sections.value.find((item) => item.key === section.value)!,
+  sections.find((item) => item.key === section.value)!,
 );
 const state = computed(() => props.resource.state);
 const showSyncStatus = computed(
@@ -127,13 +105,11 @@ async function navigate(event: KeyboardEvent, index: number) {
     event.key === "Home"
       ? 0
       : event.key === "End"
-        ? sections.value.length - 1
-        : (index +
-            (event.key === "ArrowDown" ? 1 : -1) +
-            sections.value.length) %
-          sections.value.length;
+        ? sections.length - 1
+        : (index + (event.key === "ArrowDown" ? 1 : -1) + sections.length) %
+          sections.length;
 
-  section.value = sections.value[next]!.key;
+  section.value = sections[next]!.key;
   await nextTick();
   dialog.value
     ?.querySelector<HTMLButtonElement>(`#${id}-tab-${section.value}`)
@@ -255,7 +231,6 @@ onBeforeUnmount(() => {
               :key="item.key"
               type="button"
               role="tab"
-              :class="{ 'settings-admin-tab': item.key === 'system' }"
               :aria-selected="section === item.key"
               :aria-controls="`${id}-panel-${item.key}`"
               :tabindex="section === item.key ? 0 : -1"
@@ -351,13 +326,24 @@ onBeforeUnmount(() => {
               </div>
             </template>
             <template v-else-if="section === 'general'">
-              <div class="settings-row">
-                <span class="settings-copy"
-                  ><strong>外观主题</strong
-                  ><small
-                    >选择浅色、深色或跟随系统，保存在此浏览器。</small
-                  ></span
-                ><ThemeSwitcher />
+              <div class="settings-account">
+                <span class="settings-avatar"
+                  ><QuietIcon name="user" :size="20"
+                /></span>
+                <div>
+                  <strong>{{ user.name || user.email }}</strong
+                  ><span>{{ user.email }}</span>
+                </div>
+              </div>
+              <div class="settings-block">
+                <AccountProfileForm
+                  :key="user.id"
+                  :user="user"
+                  @updated="emit('user-updated', $event)"
+                />
+              </div>
+              <div v-if="passwordEnabled" class="settings-block">
+                <AccountPasswordForm :key="user.id" :user-id="user.id" />
               </div>
               <div class="settings-row">
                 <span class="settings-copy"
@@ -375,46 +361,10 @@ onBeforeUnmount(() => {
               </div>
             </template>
             <ReleaseNotes
-              v-else-if="section === 'updates'"
+              v-else
               history
               @shown="emit('release-shown', user.id)"
             />
-            <template v-else-if="section === 'system'">
-              <label v-if="user.role === 'admin'" class="settings-row"
-                ><span class="settings-copy"
-                  ><strong
-                    >开放注册 <span class="settings-admin">ADMIN</span></strong
-                  ><small>允许新用户创建账户。</small></span
-                ><input
-                  type="checkbox"
-                  aria-label="开放注册"
-                  :checked="registrationEnabled"
-                  :disabled="registrationBusy"
-                  @change="emit('registration-change', $event)" /><span
-                  class="settings-switch"
-                  aria-hidden="true"
-              /></label>
-              <OidcProvidersPanel />
-              <p v-if="systemError" class="settings-error" role="alert">
-                {{ systemError }}
-              </p>
-            </template>
-            <template v-else>
-              <div class="settings-account">
-                <span class="settings-avatar"
-                  ><QuietIcon name="user" :size="20"
-                /></span>
-                <div>
-                  <strong>{{ user.name || user.email }}</strong
-                  ><span>{{ user.email }}</span>
-                </div>
-              </div>
-              <AccountPasswordForm
-                v-if="passwordEnabled"
-                :key="user.id"
-                :user-id="user.id"
-              />
-            </template>
           </section>
         </div>
         <footer
@@ -459,8 +409,8 @@ onBeforeUnmount(() => {
         </footer>
         <footer v-else class="settings-footer">
           <span>{{
-            section === "account"
-              ? "使用原密码验证身份后修改密码"
+            section === "general"
+              ? "账户资料与密码在提交后生效"
               : section === "updates"
                 ? `当前版本 ${currentRelease.version} · ${currentRelease.date}`
                 : "设置更改即时生效"
@@ -564,9 +514,6 @@ h2 {
 }
 .settings-nav button:hover {
   background: var(--app-hover);
-}
-.settings-nav button.settings-admin-tab {
-  margin-top: auto;
 }
 .settings-nav button[aria-selected="true"] {
   background: var(--app-selected);
@@ -702,23 +649,15 @@ select:focus-visible {
   outline: 2px solid var(--app-focus);
   outline-offset: 3px;
 }
-.settings-admin {
-  margin-left: 6px;
-  color: var(--app-subtle);
-  font-size: 8px;
-  letter-spacing: 0.08em;
-}
-.settings-error {
-  color: var(--app-danger);
-  font-size: 12px;
-  line-height: 1.7;
+.settings-block {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--app-border);
 }
 .settings-account {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 16px 0 24px;
-  margin-bottom: 22px;
   border-bottom: 1px solid var(--app-border);
 }
 .settings-avatar {
@@ -813,10 +752,6 @@ select:focus-visible {
   }
   .settings-row {
     gap: 10px;
-  }
-  .settings-row:has(.theme-switcher) {
-    align-items: flex-start;
-    flex-direction: column;
   }
   .settings-copy strong {
     font-size: 12px;

@@ -166,6 +166,77 @@ async function fixture(
       case "GET /api/workspaces/cache-space/canvases":
         body = { canvases: Object.values(canvases), catalogRevision: 0 };
         break;
+      case "GET /api/workspaces/cache-space/favorites":
+        body = { items: [], catalogRevision: 0 };
+        break;
+      case "GET /api/workspaces/cache-space/directory": {
+        const items = Object.values(canvases).map((canvas, position) => ({
+          kind: "canvas" as const,
+          id: canvas.id,
+          workspaceId: canvas.workspaceId,
+          parentId: null,
+          name: canvas.name,
+          position,
+          createdAt: canvas.createdAt,
+          updatedAt: canvas.updatedAt,
+          favorite: false,
+          canvas,
+        }));
+
+        body = {
+          parentId: null,
+          items,
+          total: items.length,
+          nextCursor: null,
+          catalogRevision: 0,
+          hasPrevious: false,
+        };
+        break;
+      }
+
+      case "GET /api/workspaces/cache-space/directory/path": {
+        const targetId = new URL(req.url()).searchParams.get("id");
+        const items = Object.values(canvases).map((canvas, position) => ({
+          kind: "canvas" as const,
+          id: canvas.id,
+          workspaceId: canvas.workspaceId,
+          parentId: null,
+          name: canvas.name,
+          position,
+          createdAt: canvas.createdAt,
+          updatedAt: canvas.updatedAt,
+          favorite: false,
+          canvas,
+        }));
+        const target = items.find((item) => item.id === targetId);
+
+        if (!target) {
+          await route.fulfill({
+            status: 404,
+            json: { error: { code: "NOT_FOUND", message: "画布不存在" } },
+          });
+
+          return;
+        }
+
+        body = {
+          ancestors: [],
+          item: target,
+          catalogRevision: 0,
+          pages: [
+            {
+              parentId: null,
+              items,
+              total: items.length,
+              nextCursor: null,
+              catalogRevision: 0,
+              hasPrevious: items[0]?.id !== target.id,
+            },
+          ],
+        };
+        break;
+      }
+
       case "GET /api/navigation":
         body = {
           revision: navigationRevision,
@@ -327,7 +398,11 @@ test("arrow selection preference follows cached canvas switches without changing
   await expect
     .poll(() => editorState(page).then((s) => s.arrowSelectionHighlight))
     .toBe(true);
-  await page.getByRole("button", { name: "设置", exact: true }).click();
+  await page.getByRole("button", { name: "账号菜单", exact: true }).click();
+  await page
+    .getByRole("menu", { name: "账号菜单", exact: true })
+    .getByRole("menuitem", { name: "设置", exact: true })
+    .click();
   const dialog = page.getByRole("dialog", { name: "设置", exact: true });
 
   await dialog.getByRole("tab", { name: "编辑器", exact: true }).click();

@@ -177,9 +177,7 @@ async function flushForShare() {
             class="home-link"
             aria-label="返回画布空间"
             title="返回画布空间"
-            ><BrandMark :size="18" /><span
-              >画布空间</span
-            ></NuxtLink
+            ><BrandMark :size="18" /><span>画布空间</span></NuxtLink
           ><span class="header-divider">/</span
           ><strong :title="canvasTitle">{{ canvasTitle || "共享画布" }}</strong
           ><span v-if="role === 'viewer'" class="access-badge"

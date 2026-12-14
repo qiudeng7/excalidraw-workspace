@@ -37,6 +37,8 @@ export interface Principal {
   capabilityHash?: string;
   /** True when the identity came from an Identity access token rather than a local session cookie. */
   bearer?: boolean;
+  /** Internal server-only flag set exclusively after requireAdministrator() succeeds. */
+  admin?: boolean;
 }
 
 export interface Access {
