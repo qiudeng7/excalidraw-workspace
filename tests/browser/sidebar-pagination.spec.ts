@@ -377,12 +377,12 @@ for (const viewport of [
       await trigger.evaluate(
         (element, name) =>
           [element, ...element.querySelectorAll("[title]")].some(
-            (node) => node.getAttribute("title") === name,
+            (node) => node.getAttribute("title")?.includes(name) ?? false,
           ),
         workspace.mock.user.name,
       ),
     ).toBe(true);
-    await expect(page.locator(".sidebar-bottom")).not.toContainText(
+    await expect(page.locator(".sidebar-bottom")).toContainText(
       workspace.mock.user.email,
     );
     await trigger.focus();
@@ -406,7 +406,7 @@ for (const viewport of [
     ).toBe(true);
     await page.keyboard.press("ArrowDown");
     await expect(
-      menu.getByRole("menuitem", { name: "退出登录", exact: true }),
+      menu.getByRole("menuitemradio", { name: "深色", exact: true }),
     ).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();

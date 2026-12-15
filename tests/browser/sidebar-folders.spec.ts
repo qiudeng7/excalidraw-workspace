@@ -844,7 +844,7 @@ test("单击文件夹只展开、不替换当前画布，画布单击才打开",
   ).toHaveAttribute("aria-selected", "true");
 });
 
-test("浅色与深色侧栏使用中性灰，选中背景与普通行区分且省略号保持实心", async ({
+test("浅色与深色侧栏以中性灰为主，当前行用薄荷柔底且省略号保持实心", async ({
   page,
   workspace: _workspace,
 }, testInfo) => {
@@ -926,7 +926,7 @@ test("浅色与深色侧栏使用中性灰，选中背景与普通行区分且�
     const colors = await read();
 
     expect(neutral(colors.surface)).toBe(true);
-    expect(neutral(colors.selectedBackground)).toBe(true);
+    expect(neutral(colors.selectedBackground)).toBe(false);
     expect(neutral(colors.icon)).toBe(true);
     expect(neutral(colors.dots)).toBe(true);
     expect(colors.selectedBackground).not.toBe(colors.normalBackground);
@@ -1694,8 +1694,15 @@ test.describe("手机抽屉", () => {
     ).toHaveAttribute("aria-selected", "true");
     await expect(page.locator('[role="menu"]')).toHaveCount(0);
 
-    await folderName(page, "资料").click();
-    await expect(treeRow(page, "canvas", "c3")).toBeVisible();
+    await expect(folderName(page, "资料")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(source).toBeVisible();
+    await folderName(page, "资料").tap();
+    await expect(source).toBeHidden();
+    await folderName(page, "资料").tap();
+    await expect(source).toBeVisible();
     await expect.poll(() => shown(mobileSymbol)).toBe(true);
     await expect.poll(() => shown(mobileChevron)).toBe(false);
     await treeRow(page, "canvas", "c2")

@@ -272,7 +272,7 @@ async function flushForShare() {
 
 <style scoped>
 .presence {
-  border: 1px solid var(--color-border, #d5d5db);
+  border: 1px solid var(--app-border);
   border-radius: 5px;
   padding: 3px 6px;
 }

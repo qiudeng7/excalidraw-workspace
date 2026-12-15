@@ -16,6 +16,8 @@ remote 同时提供三层接口，宿主按需要自定义的程度选择：
 
 整站页面 [index.vue](../../src/pages/index.vue) 只是 `WorkspaceApp` 的薄壳，独立部署与被集成运行同一份组装代码。`WorkspaceApp` 的主要 props 为 `mode`（`full` / `embed`）、`theme`（`light` / `dark` / `inherit`）、`apiBase`、`realtimeBase`、`initialCanvasId`；事件 `title-change`、`unsaved-change`；通过 ref 调用 `openCanvas(id)` 与 `flush()`。宿主路由离开前须等待 `flush()`，否则可能丢失未保存内容。
 
+`mode="embed"` 使用宿主提供的主壳：应用不绘制品牌、版本、仓库链接、当前账号卡片、外观切换与退出登录；画布列表默认收起，打开时作为内容区内覆盖抽屉（宽 `min(320px, 100% - 32px)`），选择画布后关闭。设置入口和已授权的管理入口位于画布顶栏的“更多操作”中；管理后台以 `apiBase` 所在 origin 的 `/admin` 在新窗口打开（`noopener`），不改变宿主地址，独立页仍沿用 `/admin` 路由。
+
 `client` 是唯一承诺稳定的层，界面块建立在它和同一组控制器之上：
 
 ```ts
@@ -77,7 +79,7 @@ moduleFederation: {
 
 ## 主题
 
-`mode="embed"` 时，`WorkspaceApp` 在自身根节点设置 `data-theme`，设计 token 在该子树内生效（[workspace-tokens.css](../../src/assets/workspace-tokens.css)）。`theme="inherit"` 跟随宿主 `<html data-theme>` 与系统深色模式；整站模式仍由 [theme.client.ts](../../src/plugins/theme.client.ts) 控制根元素。
+`mode="embed"` 时，`WorkspaceApp` 在自身根节点设置 `data-theme`，设计 token 在该子树内生效（[workspace-tokens.css](../../src/assets/workspace-tokens.css)）。`theme="inherit"` 跟随宿主 `<html data-theme>` 与系统深色模式；嵌入态不提供应用自己的外观切换，编辑器主菜单也隐藏主题入口。整站模式仍由 [theme.client.ts](../../src/plugins/theme.client.ts) 控制根元素。
 
 ## 接口描述
 

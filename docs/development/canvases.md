@@ -124,7 +124,9 @@ flowchart TD
 
 ## 分页目录与侧栏
 
-侧栏布局在 [WorkspaceApp.vue](../../src/components/exposed/WorkspaceApp.vue)，触底观察与滚动锚点在 [use-sidebar-pagination.ts](../../src/composables/use-sidebar-pagination.ts)，账号菜单在 [SidebarAccountMenu.vue](../../src/components/SidebarAccountMenu.vue)。顶部品牌与空间选择、底部回收站与账号卡片入口固定（设置、外观主题、管理后台入口与退出登录位于账号菜单内）；“与我共享”和“画布”共用中部一个滚动容器。画布折叠状态按账号与工作空间保存在当前浏览器，默认展开；折叠只隐藏列表，不关闭编辑器、标签或后台保存。共享区继续沿用原有展开与加载方式。
+侧栏布局在 [WorkspaceApp.vue](../../src/components/exposed/WorkspaceApp.vue)，触底观察与滚动锚点在 [use-sidebar-pagination.ts](../../src/composables/use-sidebar-pagination.ts)，账号菜单在 [SidebarAccountMenu.vue](../../src/components/SidebarAccountMenu.vue)。顶部品牌与空间选择、底部回收站与账号卡片入口固定；独立态底部是一张两行用户卡片（昵称、邮箱），设置、外观主题、管理后台入口与退出登录位于账号菜单内。“与我共享”和“画布”共用中部一个滚动容器。画布折叠状态按账号与工作空间保存在当前浏览器，默认展开；折叠只隐藏列表，不关闭编辑器、标签或后台保存。共享区继续沿用原有展开与加载方式。
+
+可用宽度小于 960 时对象栏自动转为覆盖抽屉，不改变用户对桌面宽度的偏好。嵌入态默认收起抽屉，并从内容区覆盖打开；抽屉去掉品牌、版本、仓库链接和当前账号区，保留搜索、工作空间、目录和回收站。设置与有权限的管理入口放在画布顶栏，不再占用账号菜单。
 
 新客户端首次调用 [GET /api/workspaces/:id/canvases](../../server/api/workspaces/[id]/canvases.get.ts) 时传 `limit=30`，返回 `CanvasCatalogPage`：
 

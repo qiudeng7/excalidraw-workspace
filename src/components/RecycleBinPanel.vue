@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
   background: var(--app-surface);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
+  animation: ui-fade-in var(--duration-moderate) var(--ease-out);
 }
 header {
   display: flex;

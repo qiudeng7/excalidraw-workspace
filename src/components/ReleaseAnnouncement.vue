@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
   color: var(--app-text);
   font: inherit;
   box-shadow: var(--shadow-lg);
-  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
+  animation: ui-fade-in var(--duration-moderate) var(--ease-out);
 }
 .release-dialog[open] {
   display: flex;

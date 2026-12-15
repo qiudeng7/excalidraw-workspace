@@ -131,7 +131,7 @@ watch(
   border-radius: var(--radius-lg);
   background: var(--app-surface);
   box-shadow: var(--shadow-md);
-  animation: ui-scale-in var(--duration-fast) var(--ease-out);
+  animation: ui-fade-in var(--duration-fast) var(--ease-out);
 }
 button {
   display: block;

@@ -27,13 +27,20 @@ async function workspaceColors(page: Page) {
 
     element.appendChild(probe);
     const colors = Object.fromEntries(
-      ["surface", "text", "muted", "hover", "danger", "danger-bg", "focus"].map(
-        (name) => {
-          probe.style.color = `var(--app-${name})`;
+      [
+        "surface",
+        "overlay",
+        "text",
+        "muted",
+        "hover",
+        "danger",
+        "danger-bg",
+        "focus",
+      ].map((name) => {
+        probe.style.color = `var(--app-${name})`;
 
-          return [name, getComputedStyle(probe).color];
-        },
-      ),
+        return [name, getComputedStyle(probe).color];
+      }),
     );
 
     probe.remove();
@@ -59,7 +66,7 @@ for (const theme of ["light", "dark"] as const) {
     const dangerous = menu.locator(".context-menu-item.dangerous");
 
     await expect(menu).toBeVisible();
-    await expect(menu).toHaveCSS("background-color", colors.surface);
+    await expect(menu).toHaveCSS("background-color", colors.overlay);
     await expect(first).toHaveCSS("color", colors.text);
     await expect(
       menu.locator(".context-menu-item__shortcut").first(),

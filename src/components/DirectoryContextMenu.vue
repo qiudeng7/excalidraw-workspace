@@ -234,7 +234,7 @@ onBeforeUnmount(() => {
   background: var(--app-surface);
   color: var(--app-text);
   box-shadow: var(--shadow-md);
-  animation: ui-scale-in var(--duration-fast) var(--ease-out);
+  animation: ui-fade-in var(--duration-fast) var(--ease-out);
 }
 .selection-summary {
   padding: 6px 12px;

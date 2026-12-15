@@ -261,7 +261,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", dismissMenu));
   box-shadow: var(--shadow-md);
   outline: none;
   transform-origin: top right;
-  animation: ui-scale-in var(--duration-fast) var(--ease-out);
+  animation: ui-fade-in var(--duration-fast) var(--ease-out);
 }
 .theme-options li {
   display: flex;

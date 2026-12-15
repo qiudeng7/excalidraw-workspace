@@ -165,6 +165,9 @@ watch(
   border-color: var(--line);
   color: var(--app-text);
 }
+.canvas-tab.active .canvas-tab-select {
+  font-weight: 600;
+}
 .canvas-tab-select {
   display: flex;
   align-items: center;
@@ -177,7 +180,7 @@ watch(
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
   transition:
@@ -243,7 +246,7 @@ watch(
     height: 30px;
   }
   .canvas-tab-select {
-    font-size: 11px;
+    font-size: 12px;
     gap: 5px;
     padding-left: 7px;
   }

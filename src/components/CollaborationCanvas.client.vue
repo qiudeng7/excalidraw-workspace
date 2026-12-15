@@ -64,6 +64,7 @@ const props = defineProps<{
   userSettings?: UserSettings;
   resources?: CanvasResources;
   settingsOpen?: boolean;
+  embedded?: boolean;
 }>();
 const emit = defineEmits<{
   ready: [];
@@ -584,11 +585,12 @@ function CanvasEditor() {
       createElement(MainMenu.DefaultItems.SearchMenu, { key: "search" }),
       createElement(MainMenu.DefaultItems.CommandPalette, { key: "commands" }),
       createElement(MainMenu.DefaultItems.Help, { key: "help" }),
-      createElement(MainMenu.DefaultItems.ToggleTheme, {
-        key: "theme",
-        allowSystemTheme: true,
-        theme: preference.value,
-      }),
+      !props.embedded &&
+        createElement(MainMenu.DefaultItems.ToggleTheme, {
+          key: "theme",
+          allowSystemTheme: true,
+          theme: preference.value,
+        }),
       ...(session.view?.access.role !== "viewer"
         ? [
             createElement(MainMenu.DefaultItems.ChangeCanvasBackground, {

@@ -1424,12 +1424,12 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
 }
 .resource-tree .resource-list > li.batch-selected {
-  background: color-mix(in srgb, var(--app-muted) 24%, var(--app-surface));
+  background: color-mix(in srgb, var(--app-brand) 14%, var(--app-surface));
 }
 .selection-checkbox {
   flex: none;
   margin: 0 4px;
-  accent-color: var(--app-muted);
+  accent-color: var(--app-brand);
 }
 .selection-expand {
   flex: none;

@@ -387,7 +387,7 @@ test.describe("普通用户拦截", () => {
 test("管理员可从账号菜单进入 /admin，完成用户编辑、画布只读预览与复制、房间内联管理、回收站恢复与存储清理", async ({
   page,
   workspace: _workspace,
-}) => {
+}, testInfo) => {
   const admin = await installAdminMock(page);
 
   await page.setViewportSize({ width: 1280, height: 860 });
@@ -400,6 +400,13 @@ test("管理员可从账号菜单进入 /admin，完成用户编辑、画布只�
   await expect(
     page.getByRole("heading", { name: "概览", level: 1 }),
   ).toBeVisible();
+  const overviewScreenshot = testInfo.outputPath("admin-overview-1280.png");
+
+  await page.screenshot({ path: overviewScreenshot });
+  await testInfo.attach("管理后台概览", {
+    path: overviewScreenshot,
+    contentType: "image/png",
+  });
 
   const nav = page.getByRole("navigation", { name: "管理后台导航" });
 
@@ -476,5 +483,8 @@ test("管理员可从账号菜单进入 /admin，完成用户编辑、画布只�
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("button", { name: "关闭管理导航", exact: true }).click();
+  await page.getByRole("button", { name: "收起管理导航", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "打开管理导航", exact: true }),
+  ).toBeFocused();
 });

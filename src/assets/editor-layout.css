@@ -10,29 +10,29 @@
 /* 编辑器界面复用应用主题；不改画布背景、笔触或用户的颜色面板。 */
 .canvas-host .excalidraw,
 .canvas-host .excalidraw.theme--dark {
-  --color-primary: var(--app-accent);
-  --color-primary-darker: var(--app-accent-hover);
-  --color-primary-darkest: var(--app-accent);
-  --color-primary-hover: var(--app-accent-hover);
-  --color-primary-light: var(--app-selected);
-  --color-primary-light-darker: var(--app-border);
-  --color-brand-hover: var(--app-accent-hover);
-  --color-brand-active: var(--app-accent);
+  --color-primary: var(--app-brand);
+  --color-primary-darker: var(--app-brand-pressed);
+  --color-primary-darkest: var(--app-brand-pressed);
+  --color-primary-hover: var(--app-brand-hover);
+  --color-primary-light: var(--app-brand-soft);
+  --color-primary-light-darker: var(--app-divider);
+  --color-brand-hover: var(--app-brand-hover);
+  --color-brand-active: var(--app-brand-pressed);
   --color-on-primary-container: var(--app-selected-text);
   --color-surface-primary-container: var(--app-selected);
   --color-surface-high: var(--app-hover);
   --color-surface-mid: var(--app-bg);
-  --color-surface-low: var(--app-selected);
+  --color-surface-low: var(--app-control);
   --color-surface-lowest: var(--app-surface);
   --color-on-surface: var(--app-text);
-  --color-border-outline: var(--app-muted);
+  --color-border-outline: var(--app-outline);
   --color-border-outline-variant: var(--app-border-strong);
-  --island-bg-color: var(--app-surface);
-  --island-bg-color-alt: var(--app-surface);
+  --island-bg-color: var(--app-overlay);
+  --island-bg-color-alt: var(--app-overlay);
   --default-bg-color: var(--app-surface);
   --default-border-color: var(--app-border);
-  --input-bg-color: var(--app-surface);
-  --input-border-color: var(--app-border);
+  --input-bg-color: var(--app-control);
+  --input-border-color: var(--app-outline);
   --input-hover-bg-color: var(--app-hover);
   --input-label-color: var(--app-muted);
   --popup-secondary-bg-color: var(--app-hover);
@@ -40,16 +40,16 @@
   --popup-text-inverted-color: var(--app-on-accent);
   --icon-fill-color: var(--app-muted);
   --button-hover-bg: var(--app-hover);
-  --button-active-bg: var(--app-selected);
-  --button-active-border: var(--app-focus);
+  --button-active-bg: var(--app-pressed);
+  --button-active-border: var(--app-brand);
   --focus-highlight-color: var(--app-focus-ring);
-  --select-highlight-color: var(--app-focus);
-  --color-selection: var(--app-focus);
-  --color-slider-track: var(--app-border-strong);
-  --link-color: var(--app-accent);
-  --link-color-hover: var(--app-accent-hover);
-  --link-color-active: var(--app-selected);
-  --color-logo-icon: var(--app-accent);
+  --select-highlight-color: var(--app-brand);
+  --color-selection: var(--app-brand);
+  --color-slider-track: var(--app-outline);
+  --link-color: var(--app-brand);
+  --link-color-hover: var(--app-brand-hover);
+  --link-color-active: var(--app-brand-pressed);
+  --color-logo-icon: var(--app-brand);
   --color-logo-text: var(--app-text);
   --overlay-bg-color: var(--app-backdrop);
 }
@@ -69,16 +69,19 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--app-border-strong) transparent;
-  background: var(--app-surface);
+  background: var(--app-overlay);
   border: 1px solid var(--app-border);
-  border-radius: 9px;
-  box-shadow: 0 6px 24px var(--app-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   color: var(--app-text);
   font-family:
-    Inter,
+    system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
     sans-serif;
 }
 
@@ -126,7 +129,7 @@
 
 .canvas-host .excalidraw .context-menu-item.checkmark::before {
   inset-inline-start: 7px;
-  color: var(--app-selected-text);
+  color: var(--app-brand);
   font-size: 11px;
 }
 

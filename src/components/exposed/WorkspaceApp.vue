@@ -13,7 +13,7 @@ import SidebarResourceTree from "../SidebarResourceTree.vue";
 import { useDirectoryTree } from "~/composables/use-directory-tree";
 import SidebarAccountMenu from "../SidebarAccountMenu.vue";
 import "../../assets/workspace-tokens.css";
-import { configureApi, hasAccessTokenProvider } from "~/lib/runtime";
+import { appOrigin, configureApi, hasAccessTokenProvider } from "~/lib/runtime";
 import AccountGate from "../AccountGate.vue";
 import QuietIcon from "../QuietIcon.vue";
 import BrandMark from "../BrandMark.vue";
@@ -83,6 +83,12 @@ const resolvedTheme = computed(() =>
 if (embedded.value) setThemeOverride(resolvedTheme);
 let themeObserver: MutationObserver | undefined;
 let themeMedia: MediaQueryList | undefined;
+let narrowViewportMedia: MediaQueryList | undefined;
+const narrowViewport = ref(window.matchMedia("(max-width: 959.98px)").matches);
+const sidebarOpen = ref(
+  !embedded.value && !window.matchMedia("(max-width: 959.98px)").matches,
+);
+const overlayDrawer = computed(() => embedded.value || narrowViewport.value);
 
 function readHostTheme() {
   const value = window.document.documentElement.dataset.theme;
@@ -106,13 +112,28 @@ onMounted(() => {
   themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
   themeMedia.addEventListener("change", readHostTheme);
 });
+
+function readNarrowViewport(event?: MediaQueryListEvent) {
+  narrowViewport.value =
+    event?.matches ?? narrowViewportMedia?.matches ?? false;
+}
+
+onMounted(() => {
+  narrowViewportMedia = window.matchMedia("(max-width: 959.98px)");
+  narrowViewport.value = narrowViewportMedia.matches;
+  narrowViewportMedia.addEventListener("change", readNarrowViewport);
+});
 onBeforeUnmount(() => {
   if (embedded.value) setThemeOverride(undefined);
   themeObserver?.disconnect();
   themeMedia?.removeEventListener("change", readHostTheme);
+  narrowViewportMedia?.removeEventListener("change", readNarrowViewport);
 });
 
 const editor = ref<EditorHandle>();
+const sidebar = ref<HTMLElement>();
+const sidebarToggle = ref<HTMLButtonElement>();
+const canvasPanel = ref<HTMLElement>();
 const saveBarrier = {
   checkpoint: async () => {
     editor.value?.capture();
@@ -183,7 +204,6 @@ let pendingCanvasId = props.initialCanvasId ?? "";
 const readyEditorKey = ref("");
 const readyCollaborationId = ref("");
 let search: ReturnType<typeof useWorkspaceSearch>;
-const sidebarOpen = ref(!window.matchMedia("(max-width: 760px)").matches);
 const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform)
   ? "⌘ S"
   : "Ctrl S";
@@ -206,8 +226,7 @@ const canvasDocument = useCanvasDocument({
       await editor.value?.prepareHandoff?.();
   },
   onLoaded: () => {
-    if (window.matchMedia("(max-width: 760px)").matches)
-      sidebarOpen.value = false;
+    if (overlayDrawer.value) sidebarOpen.value = false;
   },
 });
 const directoryDragging = ref(false);
@@ -292,6 +311,8 @@ const {
 } = account;
 const { document, current, resources, saveState, loadingCanvas } =
   canvasDocument;
+const canOpenAdmin = computed(() => user.value?.role === "admin");
+const adminUrl = computed(() => `${appOrigin()}/admin`);
 
 const legacyRealtimeState = useCanvasPresence(
   () =>
@@ -377,6 +398,7 @@ const resourceTree = useDirectoryTree({
   open: async (canvas) => {
     directory.rememberCanvas(canvas);
     await directory.selectCanvas(canvas.id);
+    await closeDrawerForSelection();
   },
   renamed: directory.renameCanvasMetadata,
   removed: directory.removeCanvases,
@@ -438,7 +460,7 @@ const {
 } = searchEntry;
 
 const revealFolder = async (id?: string) => {
-  sidebarOpen.value = true;
+  openSidebar();
   await resourceTree.attempt(async () => {
     if (id) await resourceTree.reveal({ kind: "folder", id });
     else await resourceTree.load(null);
@@ -467,8 +489,86 @@ watch(
   { flush: "sync" },
 );
 const treeView = ref<InstanceType<typeof SidebarResourceTree>>();
-const createCanvas = async () => {
+
+function openSidebar() {
   sidebarOpen.value = true;
+  if (!overlayDrawer.value) return;
+  void nextTick(() => {
+    sidebar.value
+      ?.querySelector<HTMLElement>('[data-testid="workspace-search-entry"]')
+      ?.focus({ preventScroll: true });
+  });
+}
+
+function hideSidebar(restoreFocus = true) {
+  sidebarOpen.value = false;
+  if (!restoreFocus) return;
+  void nextTick(() => sidebarToggle.value?.focus({ preventScroll: true }));
+}
+
+async function closeDrawerForSelection() {
+  if (!overlayDrawer.value) return;
+  sidebarOpen.value = false;
+  await nextTick();
+  const tab = window.document.querySelector<HTMLElement>(
+    '.canvas-tabs [role="tab"][aria-selected="true"]',
+  );
+
+  if (tab && !tab.matches(":disabled")) tab.focus({ preventScroll: true });
+  else canvasPanel.value?.focus({ preventScroll: true });
+}
+
+function drawerFocusable() {
+  return Array.from(
+    sidebar.value?.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])',
+    ) ?? [],
+  ).filter((element) => element.getClientRects().length > 0);
+}
+
+function trapSidebarFocus(event: KeyboardEvent) {
+  if (event.key !== "Tab") return;
+  const items = drawerFocusable();
+
+  if (!items.length) {
+    event.preventDefault();
+
+    return;
+  }
+
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  const active = window.document.activeElement as HTMLElement | null;
+
+  if (!active || !sidebar.value?.contains(active)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function handleSidebarKey(event: KeyboardEvent) {
+  if (!overlayDrawer.value) return;
+  if (event.key === "Escape") {
+    if (event.defaultPrevented || window.document.querySelector("dialog[open]"))
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    hideSidebar();
+
+    return;
+  }
+
+  trapSidebarFocus(event);
+}
+
+const createCanvas = async () => {
+  openSidebar();
   await nextTick();
   await treeView.value?.beginCreate("canvas");
 };
@@ -514,10 +614,10 @@ async function openResourceCanvas(entry: CanvasResource) {
 }
 
 function closeActionMenu(event: MouseEvent) {
-  const button = (event.target as HTMLElement).closest("button");
+  const control = (event.target as HTMLElement).closest("button, a");
 
-  if (button && !button.disabled)
-    button.closest("details")?.removeAttribute("open");
+  if (control && !(control instanceof HTMLButtonElement && control.disabled))
+    control.closest("details")?.removeAttribute("open");
 }
 
 /** Route shells and embedding hosts call this before leaving; false means unsaved data remains. */
@@ -581,6 +681,7 @@ async function openCanvas(id: string) {
 
   if (target.workspaceId === workspaceId.value) await selectCanvas(id);
   else await directory.loadWorkspaces(target);
+  await closeDrawerForSelection();
 }
 
 watch(
@@ -683,18 +784,21 @@ async function flushForShare() {
     />
     <section v-else class="draw-page" aria-label="Excalidraw 画布">
       <button
-        v-if="sidebarOpen"
+        v-if="sidebarOpen && overlayDrawer"
+        type="button"
         class="sidebar-backdrop"
-        aria-label="关闭侧边栏"
-        @click="sidebarOpen = false"
+        aria-label="关闭画布列表"
+        @click="hideSidebar()"
       />
       <aside
         v-if="sidebarOpen"
         id="workspace-sidebar"
+        ref="sidebar"
         class="workspace-sidebar"
         aria-label="账户与工作空间"
+        @keydown="handleSidebarKey"
       >
-        <div class="sidebar-heading">
+        <div v-if="!embedded" class="sidebar-heading">
           <span class="workspace-brand"><BrandMark :size="24" />画布空间</span
           ><span class="app-version">v{{ APP_VERSION }}</span>
           <a
@@ -719,12 +823,15 @@ async function flushForShare() {
             class="icon-button"
             title="收起侧边栏"
             aria-label="收起侧边栏"
-            @click="sidebarOpen = false"
+            @click="hideSidebar()"
           >
             <QuietIcon name="panel" :size="17" />
           </button>
         </div>
-        <div class="workspace-search-entry">
+        <div
+          class="workspace-search-entry"
+          :class="{ 'workspace-search-entry--embedded': embedded }"
+        >
           <input
             ref="searchInput"
             :value="searchText"
@@ -738,7 +845,19 @@ async function flushForShare() {
             :disabled="!workspaceId || interactionLocked"
             @input="searchEntry.sidebarChanged"
           />
-          <kbd>{{ saveShortcut.startsWith("⌘") ? "⌘ P" : "Ctrl P" }}</kbd>
+          <kbd v-if="!embedded">{{
+            saveShortcut.startsWith("⌘") ? "⌘ P" : "Ctrl P"
+          }}</kbd>
+          <button
+            v-if="embedded"
+            type="button"
+            class="icon-button drawer-close"
+            aria-label="关闭画布列表"
+            title="关闭画布列表"
+            @click="hideSidebar()"
+          >
+            <QuietIcon name="close" :size="16" />
+          </button>
         </div>
         <div class="workspace-controls">
           <div class="section-label">
@@ -959,19 +1078,19 @@ async function flushForShare() {
             <QuietIcon name="trash" :size="16" /><span>回收站</span>
           </button>
           <SidebarAccountMenu
+            v-if="!embedded"
             :name="user.name"
             :email="user.email"
             :locked="interactionLocked"
             :role="user.role"
             :settings-disabled="!settingsResource"
-            :embedded="embedded"
             @logout="logout"
             @open-settings="openSettings"
             @open-admin="openAdmin"
           />
         </div>
       </aside>
-      <div class="draw-content">
+      <div class="draw-content" :inert="sidebarOpen && overlayDrawer">
         <div
           v-for="entry in [...(resources?.canvases.values() ?? [])].filter(
             (item) =>
@@ -995,12 +1114,20 @@ async function flushForShare() {
         </div>
         <header class="canvas-header">
           <button
+            ref="sidebarToggle"
             class="sidebar-toggle icon-button"
+            type="button"
             :aria-expanded="sidebarOpen"
             aria-controls="workspace-sidebar"
-            aria-label="切换工作空间侧边栏"
-            title="工作空间"
-            @click="sidebarOpen = !sidebarOpen"
+            :aria-label="
+              embedded
+                ? sidebarOpen
+                  ? '关闭画布列表'
+                  : '打开画布列表'
+                : '切换工作空间侧边栏'
+            "
+            :title="embedded ? '画布列表' : '工作空间'"
+            @click="sidebarOpen ? hideSidebar() : openSidebar()"
           >
             <QuietIcon name="panel" :size="18" />
           </button>
@@ -1060,6 +1187,31 @@ async function flushForShare() {
               <QuietIcon name="cloud" :size="15" /><span>保存</span
               ><kbd>{{ saveShortcut }}</kbd>
             </button>
+            <details
+              v-if="embedded && (settingsResource || canOpenAdmin)"
+              class="action-menu header-more"
+            >
+              <summary aria-label="更多操作" title="更多操作">
+                <QuietIcon name="more" :size="17" />
+              </summary>
+              <div class="menu-popover" @click="closeActionMenu">
+                <button
+                  v-if="settingsResource"
+                  type="button"
+                  @click="openSettings"
+                >
+                  <QuietIcon name="settings" :size="15" />设置
+                </button>
+                <a
+                  v-if="canOpenAdmin"
+                  :href="adminUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="管理后台（新窗口）"
+                  ><QuietIcon name="shield" :size="15" />管理后台（新窗口）</a
+                >
+              </div>
+            </details>
           </div>
         </header>
         <nav v-if="document" class="canvas-path" aria-label="画布路径">
@@ -1143,7 +1295,9 @@ async function flushForShare() {
         </div>
         <section
           id="canvas-tab-panel"
+          ref="canvasPanel"
           role="tabpanel"
+          tabindex="-1"
           :aria-labelledby="document ? `canvas-tab-${document.id}` : undefined"
           class="canvas-panel"
         >
@@ -1162,6 +1316,7 @@ async function flushForShare() {
               :initial-document="document"
               :resources="resources"
               :user-settings="settingsResource.state.settings"
+              :embedded="embedded"
               :settings-open="
                 settingsOpen || announcementOpen || shareOpen || searchOpen
               "
@@ -1222,13 +1377,19 @@ async function flushForShare() {
                 新建画布
               </button></template
             ><template v-else-if="!canvasTabs.length"
-              ><p>从侧边栏打开画布，或新建一张画布。</p>
+              ><p>
+                {{
+                  embedded
+                    ? "从画布列表打开画布，或新建一张画布。"
+                    : "从侧边栏打开画布，或新建一张画布。"
+                }}
+              </p>
               <button
                 id="open-canvas-sidebar"
                 class="empty-create"
-                @click="sidebarOpen = true"
+                @click="openSidebar()"
               >
-                打开侧边栏
+                {{ embedded ? "打开画布列表" : "打开侧边栏" }}
               </button>
               <button
                 class="empty-create"
@@ -1345,9 +1506,9 @@ async function flushForShare() {
 }
 
 .presence-state {
-  border: 1px solid var(--color-border, #d5d5db);
+  border: 1px solid var(--app-border);
   border-radius: var(--radius-sm);
-  padding: 3px 6px;
+  padding: 4px 8px;
 }
 .realtime-compact {
   display: none;
@@ -1356,7 +1517,7 @@ async function flushForShare() {
   .presence-state.save-state {
     max-width: none;
     overflow: visible;
-    font-size: 10px;
+    font-size: 12px;
   }
   .realtime-full {
     display: none;
@@ -1518,10 +1679,13 @@ async function flushForShare() {
   background: var(--app-surface);
   color: var(--text);
   font-family:
-    Inter,
+    system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
     sans-serif;
 }
 .draw-content {
@@ -1544,7 +1708,7 @@ async function flushForShare() {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--app-muted);
   padding: 0 24px;
   text-align: center;
@@ -1585,10 +1749,10 @@ async function flushForShare() {
 .workspace-sidebar {
   box-sizing: border-box;
   flex: none;
-  width: 248px;
+  width: 240px;
   display: flex;
   flex-direction: column;
-  padding: 0 14px;
+  padding: 0 8px;
   background: var(--app-sidebar);
   border-right: 1px solid var(--line);
   z-index: 20;
@@ -1618,13 +1782,13 @@ async function flushForShare() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 68px;
+  height: 44px;
   flex: none;
-  padding: 0 4px;
+  padding: 0 2px;
 }
 .app-version {
   color: var(--app-muted);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 .github-link {
@@ -1639,10 +1803,10 @@ async function flushForShare() {
 .workspace-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 .brand-mark {
   border-radius: 5px;
@@ -1650,35 +1814,41 @@ async function flushForShare() {
 }
 .workspace-search-entry {
   position: relative;
-  margin: 6px 0 8px;
+  margin: 8px 0;
 }
 .workspace-search-entry input {
   width: 100%;
   box-sizing: border-box;
-  padding: 9px 58px 9px 10px;
+  height: 36px;
+  padding: 0 58px 0 10px;
   border: 1px solid var(--app-border);
   border-radius: var(--radius-md);
-  background: var(--app-surface);
+  background: var(--app-control);
   color: var(--app-text);
   font: inherit;
-  font-size: 12px;
-  box-shadow: var(--shadow-xs);
+  font-size: 13px;
   transition:
     border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+    background-color var(--duration-fast) var(--ease-out);
 }
-.workspace-search-entry input:focus {
-  border-color: var(--app-focus);
-  outline: none;
-  box-shadow: 0 0 0 3px var(--app-focus-ring);
+.workspace-search-entry input:focus-visible {
+  border-color: var(--app-brand);
 }
 .workspace-search-entry kbd {
   position: absolute;
   right: 9px;
-  top: 11px;
+  top: 10px;
   color: var(--app-muted);
-  font-size: 10px;
+  font-size: 11px;
   pointer-events: none;
+}
+.workspace-search-entry--embedded input {
+  padding-right: 42px;
+}
+.workspace-search-entry .drawer-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
 }
 .workspace-controls {
   flex: none;
@@ -1691,8 +1861,7 @@ async function flushForShare() {
   align-items: center;
   justify-content: space-between;
   color: var(--app-muted);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
 }
 .section-label {
   padding: 0 8px;
@@ -1711,17 +1880,15 @@ async function flushForShare() {
   box-sizing: border-box;
   width: 100%;
   padding: 0 11px;
-  height: 38px;
+  height: 36px;
   border: 1px solid var(--app-border);
   border-radius: var(--radius-md);
-  background: var(--app-surface);
+  background: var(--app-control);
   color: var(--app-muted);
   text-align: left;
-  box-shadow: var(--shadow-xs);
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out);
 }
 .workspace-select-wrap > svg {
   flex: none;
@@ -1740,8 +1907,7 @@ async function flushForShare() {
   border-color: var(--app-border-strong);
 }
 .workspace-select-wrap.expanded {
-  border-color: var(--app-focus);
-  box-shadow: 0 0 0 2px var(--app-focus-ring);
+  border-color: var(--app-brand);
 }
 .workspace-chevron {
   width: 12px;
@@ -1761,7 +1927,7 @@ async function flushForShare() {
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: var(--app-surface);
+  background: var(--app-overlay);
   border: 1px solid var(--app-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
@@ -1769,8 +1935,7 @@ async function flushForShare() {
   overflow-y: auto;
   outline: none;
   overscroll-behavior: contain;
-  transform-origin: top center;
-  animation: ui-scale-in var(--duration-fast) var(--ease-out);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .workspace-options li {
   display: flex;
@@ -1779,7 +1944,7 @@ async function flushForShare() {
   padding: 10px 8px;
   border-radius: var(--radius-md);
   color: var(--app-muted);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
@@ -1815,7 +1980,7 @@ async function flushForShare() {
 .count {
   margin-left: 5px;
   color: var(--app-subtle);
-  font-size: 10px;
+  font-size: 11px;
 }
 .canvas-list {
   list-style: none;
@@ -1876,17 +2041,13 @@ async function flushForShare() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
   outline: none;
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-instant) var(--ease-out);
-}
-.action-menu summary:active {
-  transform: scale(0.97);
+    color var(--duration-fast) var(--ease-out);
 }
 .action-menu summary::-webkit-details-marker {
   display: none;
@@ -1906,34 +2067,38 @@ async function flushForShare() {
 .menu-popover {
   position: absolute;
   right: 0;
-  top: 30px;
+  top: calc(100% + 4px);
   min-width: 158px;
   padding: 4px;
-  background: var(--app-surface);
+  background: var(--app-overlay);
   border: 1px solid var(--app-border);
   box-shadow: var(--shadow-md);
   border-radius: var(--radius-lg);
   z-index: 36;
-  transform-origin: top right;
-  animation: ui-scale-in var(--duration-fast) var(--ease-out);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
-.menu-popover button {
+.menu-popover button,
+.menu-popover a {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
+  box-sizing: border-box;
   text-align: left;
-  padding: 9px 8px;
-  font-size: 11px;
+  min-height: 36px;
+  padding: 7px 8px;
+  color: var(--app-text);
+  font-size: 14px;
+  text-decoration: none;
   white-space: nowrap;
   border-radius: var(--radius-md);
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-instant) var(--ease-out);
+    color var(--duration-fast) var(--ease-out);
 }
-.menu-popover button:not(:disabled):active {
-  transform: scale(0.97);
+.menu-popover button:hover,
+.menu-popover a:hover {
+  background: var(--app-hover);
 }
 .menu-popover .danger {
   color: var(--app-danger);
@@ -1977,32 +2142,28 @@ async function flushForShare() {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 5px 0;
+  gap: 4px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 .settings-entry {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   width: 100%;
-  min-height: 38px;
-  padding: 7px 8px;
+  min-height: 36px;
+  padding: 6px 8px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-instant) var(--ease-out);
-}
-.settings-entry:active {
-  transform: scale(0.97);
+    color var(--duration-fast) var(--ease-out);
 }
 .settings-entry:hover,
 .settings-entry:focus-visible {
@@ -2094,25 +2255,26 @@ async function flushForShare() {
 .canvas-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex: none;
-  height: 51px;
+  height: 44px;
   box-sizing: border-box;
-  padding: 0 20px 0 13px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--line);
   color: var(--app-muted);
 }
 .header-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 8px;
   flex: none;
 }
 .save-state {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 18px;
   color: var(--app-muted);
 }
 .status-dot {
@@ -2128,23 +2290,23 @@ async function flushForShare() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px !important;
-  color: var(--app-muted) !important;
+  font-size: 13px !important;
+  color: var(--app-text) !important;
 }
 .save-button kbd {
   font-family: inherit;
-  font-size: 9px;
-  color: var(--app-subtle);
+  font-size: 11px;
+  color: var(--app-muted);
   padding-left: 5px;
 }
 .icon-button {
   display: grid;
   place-items: center;
-  width: 27px;
-  height: 27px;
+  width: 32px;
+  height: 32px;
   flex: none;
   padding: 0 !important;
-  color: var(--app-subtle) !important;
+  color: var(--app-muted) !important;
 }
 .sidebar-toggle {
   color: var(--app-muted) !important;
@@ -2162,18 +2324,15 @@ button {
     border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out),
-    opacity var(--duration-fast) var(--ease-out),
-    transform var(--duration-instant) var(--ease-out);
-}
-button:not(:disabled):active {
-  transform: scale(0.97);
+    opacity var(--duration-fast) var(--ease-out);
 }
 button:hover {
   background: var(--app-hover);
 }
 button:disabled {
-  opacity: 0.45;
-  cursor: wait;
+  background: var(--app-disabled-bg);
+  color: var(--app-disabled-fg);
+  cursor: not-allowed;
 }
 button:focus-visible {
   outline: 2px solid var(--app-focus);
@@ -2202,12 +2361,12 @@ button:focus-visible {
     display: none;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 959.98px) {
   .workspace-sidebar {
     position: absolute;
     inset: 0 auto 0 0;
-    width: min(280px, 85vw);
-    box-shadow: 8px 0 24px #0002;
+    width: min(320px, calc(100% - 32px));
+    box-shadow: var(--shadow-lg);
     z-index: 40;
   }
   .sidebar-backdrop {
@@ -2219,10 +2378,16 @@ button:focus-visible {
     background: var(--app-backdrop);
     z-index: 39;
   }
+}
+@media (pointer: coarse) {
   .canvas-header {
-    padding-inline: 10px;
-    height: 47px;
-    gap: 8px;
+    height: 48px;
+  }
+}
+@media (max-width: 760px) {
+  .canvas-header {
+    padding-inline: 8px;
+    height: 48px;
   }
   .header-right {
     gap: 6px;
@@ -2231,7 +2396,7 @@ button:focus-visible {
     max-width: 90px;
     overflow: hidden;
     white-space: nowrap;
-    font-size: 9px;
+    font-size: 11px;
   }
   .save-button {
     padding: 5px;
@@ -2243,10 +2408,26 @@ button:focus-visible {
     max-width: 200px;
   }
   .sidebar-bottom {
-    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
   }
   .settings-entry {
     min-height: 44px;
   }
+}
+.workspace-root.embedded .workspace-sidebar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(320px, calc(100% - 32px));
+  box-shadow: var(--shadow-lg);
+  z-index: 40;
+}
+.workspace-root.embedded .sidebar-backdrop {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--app-backdrop);
+  z-index: 39;
 }
 </style>

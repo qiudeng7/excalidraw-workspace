@@ -703,7 +703,7 @@ onMounted(load);
   border-radius: var(--radius-xl);
   background: var(--app-surface);
   box-shadow: var(--shadow-lg);
-  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
+  animation: ui-fade-in var(--duration-moderate) var(--ease-out);
 }
 .oidc-card-heading {
   display: flex;

@@ -211,7 +211,7 @@ async function submit() {
   background: var(--app-surface);
   box-shadow: var(--shadow-lg);
   font-size: 13px;
-  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
+  animation: ui-fade-in var(--duration-moderate) var(--ease-out);
 }
 .admin-copy-dialog__heading {
   display: flex;

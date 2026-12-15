@@ -1,103 +1,130 @@
+/* Workbench 体系色卡：中性值 RGB 相等，薄荷只用于当前位置、主要动作与状态。 */
 :root,
 .workspace-theme[data-theme="light"] {
   color-scheme: light;
-  --app-bg: #fafafa;
-  --app-surface: #fff;
-  --app-sidebar: #fafafa;
-  --app-welcome: #f5f5f5;
-  --app-text: #373737;
-  --app-muted: #737373;
-  --app-subtle: #8a8a8a;
-  --app-border: #e6e6e6;
-  --app-border-strong: #d2d2d2;
-  --app-hover: #f5f5f5;
-  --app-selected: #f0f0f0;
-  --app-selected-text: #404040;
-  --app-accent: #404040;
-  --app-accent-hover: #525252;
-  --app-on-accent: #fff;
-  --app-focus: #8a8a8a;
-  --app-focus-ring: #8a8a8a40;
-  --app-switch: #d9d9d9;
-  --app-switch-active: #737373;
-  --app-success: #246139;
-  --app-success-bg: #f3faf5;
-  --app-success-border: #d9e5dc;
-  --app-danger: #a73931;
-  --app-danger-bg: #fff2ef;
-  --app-danger-border: #f3c2bc;
-  --app-danger-solid: #a15d4d;
-  --app-danger-hover: #8c4f41;
-  --app-warning: #786342;
-  --app-warning-bg: #fff5e7;
-  --app-warning-border: #e0d1b8;
-  --app-shadow: #00000010;
-  --app-backdrop: #00000066;
+  --app-nav: #f7f7f7;
+  --app-surface: #ffffff;
+  --app-control: #fafafa;
+  --app-overlay: #ffffff;
+  --app-text: #202020;
+  --app-muted: #606060;
+  --app-divider: #e5e5e5;
+  --app-outline: #858585;
+  --app-hover: rgb(0 0 0 / 4%);
+  --app-pressed: rgb(0 0 0 / 7%);
+  --app-disabled-bg: #eeeeee;
+  --app-disabled-fg: #737373;
+  --app-scrim: rgb(0 0 0 / 32%);
+  --app-brand: #176b62;
+  --app-brand-hover: #125750;
+  --app-brand-pressed: #0f4943;
+  --app-brand-fg: #ffffff;
+  --app-brand-soft: #c3e9e4;
+  --app-brand-soft-fg: #113d38;
+  --app-focus: #176b62;
+  --app-focus-ring: rgb(23 107 98 / 35%);
+  --app-success: #236033;
+  --app-success-bg: #e8f5eb;
+  --app-info: #245a93;
+  --app-info-bg: #eaf3ff;
+  --app-warning: #805000;
+  --app-warning-bg: #fff3d8;
+  --app-danger: #a12727;
+  --app-danger-bg: #fdecec;
+  --app-danger-solid: #a12727;
+  --app-danger-hover: #861f1f;
+  --app-success-border: color-mix(
+    in srgb,
+    var(--app-success) 28%,
+    var(--app-surface)
+  );
+  --app-warning-border: color-mix(
+    in srgb,
+    var(--app-warning) 28%,
+    var(--app-surface)
+  );
+  --app-danger-border: color-mix(
+    in srgb,
+    var(--app-danger) 28%,
+    var(--app-surface)
+  );
+
+  /* 既有变量作为语义别名的单一来源，组件无需整套改名。 */
+  --app-bg: var(--app-nav);
+  --app-sidebar: var(--app-nav);
+  --app-welcome: var(--app-control);
+  --app-subtle: var(--app-muted);
+  --app-border: var(--app-divider);
+  --app-border-strong: var(--app-outline);
+  --app-selected: var(--app-brand-soft);
+  --app-selected-text: var(--app-brand-soft-fg);
+  --app-accent: var(--app-brand);
+  --app-accent-hover: var(--app-brand-hover);
+  --app-accent-soft: var(--app-brand-soft);
+  --app-on-accent: var(--app-brand-fg);
+  --app-switch: var(--app-outline);
+  --app-switch-active: var(--app-brand);
+  --app-shadow: rgb(0 0 0 / 10%);
+  --app-backdrop: var(--app-scrim);
+
   --radius-xs: 4px;
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
-  --duration-instant: 100ms;
-  --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --duration-moderate: 240ms;
-  --duration-slow: 320ms;
+  --duration-instant: 120ms;
+  --duration-fast: 120ms;
+  --duration-normal: 160ms;
+  --duration-moderate: 200ms;
+  --duration-slow: 200ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
-  --shadow-md:
-    0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.08),
-    0 2px 4px -1px rgba(0, 0, 0, 0.04);
-  --shadow-lg:
-    0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 32px -6px rgba(0, 0, 0, 0.12),
-    0 4px 10px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 5%), 0 2px 6px rgb(0 0 0 / 3%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 10%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 16%);
 }
 
 :root[data-theme="dark"],
 .workspace-theme[data-theme="dark"] {
   color-scheme: dark;
-  --app-bg: #191919;
-  --app-surface: #252525;
-  --app-sidebar: #202020;
-  --app-welcome: #222222;
-  --app-text: #e5e5e5;
-  --app-muted: #a3a3a3;
-  --app-subtle: #8a8a8a;
-  --app-border: #363636;
-  --app-border-strong: #4a4a4a;
-  --app-hover: #292929;
-  --app-selected: #303030;
-  --app-selected-text: #dedede;
-  --app-accent: #d4d4d4;
-  --app-accent-hover: #e5e5e5;
-  --app-on-accent: #262626;
-  --app-focus: #a3a3a3;
-  --app-focus-ring: #a3a3a340;
-  --app-switch: #404040;
-  --app-switch-active: #b0b0b0;
-  --app-success: #a4d5b2;
-  --app-success-bg: #24372b;
-  --app-success-border: #3e5d47;
-  --app-danger: #edaaa0;
-  --app-danger-bg: #3d2826;
-  --app-danger-border: #6d4540;
-  --app-danger-solid: #a15d4d;
-  --app-danger-hover: #b26b59;
-  --app-warning: #e4ca96;
-  --app-warning-bg: #382f21;
-  --app-warning-border: #65553b;
-  --app-shadow: #0005;
-  --app-backdrop: #0009;
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 10px rgba(0, 0, 0, 0.22);
-  --shadow-md:
-    0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 20px -4px rgba(0, 0, 0, 0.55);
-  --shadow-lg:
-    0 0 0 1px rgba(255, 255, 255, 0.09), 0 16px 40px -8px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --app-nav: #161616;
+  --app-surface: #191919;
+  --app-control: #222222;
+  --app-overlay: #262626;
+  --app-text: #f2f2f2;
+  --app-muted: #b0b0b0;
+  --app-divider: #383838;
+  --app-outline: #808080;
+  --app-hover: rgb(255 255 255 / 5%);
+  --app-pressed: rgb(255 255 255 / 9%);
+  --app-disabled-bg: #303030;
+  --app-disabled-fg: #999999;
+  --app-scrim: rgb(0 0 0 / 56%);
+  --app-brand: #c3e9e4;
+  --app-brand-hover: #d6f2ee;
+  --app-brand-pressed: #a6d9d2;
+  --app-brand-fg: #102421;
+  --app-brand-soft: #2b4340;
+  --app-brand-soft-fg: #c3e9e4;
+  --app-focus: #c3e9e4;
+  --app-focus-ring: rgb(195 233 228 / 35%);
+  --app-success: #a1deab;
+  --app-success-bg: #203726;
+  --app-info: #acd1ff;
+  --app-info-bg: #20344d;
+  --app-warning: #ffd38a;
+  --app-warning-bg: #47351a;
+  --app-danger: #ffb4b4;
+  --app-danger-bg: #492525;
+  --app-danger-solid: #ffb4b4;
+  --app-danger-hover: #ffcccc;
+  --app-shadow: rgb(0 0 0 / 32%);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 28%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 35%), 0 4px 10px rgb(0 0 0 / 22%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 32%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 48%);
 }
 
 @keyframes ui-fade-in {
@@ -117,17 +144,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes ui-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 

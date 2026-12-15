@@ -244,7 +244,7 @@ defineExpose({ focusInput });
   color: var(--app-text);
   background: var(--app-surface);
   box-shadow: var(--shadow-lg);
-  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
+  animation: ui-fade-in var(--duration-moderate) var(--ease-out);
 }
 .workspace-search-dialog::backdrop {
   background: var(--app-backdrop);
@@ -364,7 +364,7 @@ header button {
 .active,
 .result-title:hover,
 .result-match:hover {
-  background: var(--app-accent-soft, #8882);
+  background: var(--app-brand-soft);
 }
 mark {
   background: #f3d36a;

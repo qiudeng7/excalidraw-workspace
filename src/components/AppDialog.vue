@@ -74,7 +74,12 @@ onBeforeUnmount(() => dialog.value?.close());
     @keydown.stop="trapTab"
     @click.self="finish(null)"
   >
-    <form class="app-dialog-card" @submit.prevent="submit" @click.stop>
+    <form
+      class="app-dialog-card"
+      :class="{ 'app-dialog-card--form': request.input }"
+      @submit.prevent="submit"
+      @click.stop
+    >
       <div class="app-dialog-heading">
         <h2 :id="`${id}-title`">{{ request.title }}</h2>
         <button
@@ -163,13 +168,16 @@ onBeforeUnmount(() => dialog.value?.close());
 }
 .app-dialog-card {
   box-sizing: border-box;
-  width: min(100%, 420px);
+  width: min(100%, 400px);
   padding: 24px;
   border: 1px solid var(--app-border);
   border-radius: var(--radius-xl);
   background: var(--app-surface);
   box-shadow: var(--shadow-lg);
-  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
+  animation: ui-fade-in var(--duration-moderate) var(--ease-out);
+}
+.app-dialog-card--form {
+  width: min(100%, 520px);
 }
 .app-dialog-heading {
   display: flex;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import type { User } from "#shared/contracts";
 import QuietIcon from "~/components/QuietIcon.vue";
@@ -62,11 +62,73 @@ const checking = ref(true);
 const authError = ref("");
 const drawerOpen = ref(false);
 const isAdmin = computed(() => session.value?.role === "admin");
+const menuToggle = ref<HTMLButtonElement>();
+const sidebar = ref<HTMLElement>();
 
 function isActive(item: NavItem) {
   if (item.to === "/admin") return route.path === "/admin";
 
   return route.path === item.to || route.path.startsWith(`${item.to}/`);
+}
+
+function drawerFocusable() {
+  return Array.from(
+    sidebar.value?.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    ) ?? [],
+  ).filter((element) => element.getClientRects().length > 0);
+}
+
+function openDrawer() {
+  drawerOpen.value = true;
+  void nextTick(() => {
+    const first = drawerFocusable()[0];
+
+    (first ?? sidebar.value)?.focus({ preventScroll: true });
+  });
+}
+
+function closeDrawer(restoreFocus = true) {
+  drawerOpen.value = false;
+  if (!restoreFocus) return;
+  void nextTick(() => menuToggle.value?.focus({ preventScroll: true }));
+}
+
+function handleDrawerKey(event: KeyboardEvent) {
+  if (!drawerOpen.value) return;
+  if (event.key === "Escape") {
+    if (event.defaultPrevented || document.querySelector("dialog[open]"))
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeDrawer();
+
+    return;
+  }
+
+  if (event.key !== "Tab") return;
+  const items = drawerFocusable();
+
+  if (!items.length) {
+    event.preventDefault();
+
+    return;
+  }
+
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  const active = document.activeElement as HTMLElement | null;
+
+  if (!active || !sidebar.value?.contains(active)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 async function checkSession() {
@@ -87,7 +149,7 @@ async function checkSession() {
 watch(
   () => route.fullPath,
   () => {
-    drawerOpen.value = false;
+    closeDrawer(false);
   },
 );
 onMounted(checkSession);
@@ -135,9 +197,25 @@ onMounted(checkSession);
       type="button"
       class="admin-scrim"
       aria-label="关闭管理导航"
-      @click="drawerOpen = false"
+      @click="closeDrawer()"
     />
-    <aside class="admin-sidebar" :class="{ 'admin-sidebar--open': drawerOpen }">
+    <aside
+      id="admin-sidebar"
+      ref="sidebar"
+      class="admin-sidebar"
+      :class="{ 'admin-sidebar--open': drawerOpen }"
+      aria-label="管理导航"
+      tabindex="-1"
+      @keydown="handleDrawerKey"
+    >
+      <button
+        type="button"
+        class="admin-sidebar__close"
+        aria-label="收起管理导航"
+        @click="closeDrawer()"
+      >
+        <QuietIcon name="close" :size="16" />
+      </button>
       <NuxtLink class="admin-brand" to="/admin">
         <span class="admin-brand__mark" aria-hidden="true">A</span>
         <span class="admin-brand__text">
@@ -173,14 +251,17 @@ onMounted(checkSession);
         </div>
       </nav>
     </aside>
-    <div class="admin-main-column">
+    <div class="admin-main-column" :inert="drawerOpen">
       <header class="admin-topbar">
         <div class="admin-topbar__leading">
           <button
+            ref="menuToggle"
             type="button"
             class="admin-menu-toggle"
             aria-label="打开管理导航"
-            @click="drawerOpen = true"
+            aria-controls="admin-sidebar"
+            :aria-expanded="drawerOpen"
+            @click="openDrawer()"
           >
             <QuietIcon name="panel" :size="17" />
           </button>
@@ -192,7 +273,6 @@ onMounted(checkSession);
                 <span>{{ title }}</span>
               </slot>
             </div>
-            <h1 class="admin-title">{{ title }}</h1>
           </div>
         </div>
         <div class="admin-topbar__actions">
@@ -208,7 +288,10 @@ onMounted(checkSession);
         </div>
       </header>
       <main class="admin-content">
-        <slot />
+        <div class="admin-content__inner">
+          <h1 class="admin-content__title">{{ title }}</h1>
+          <slot />
+        </div>
       </main>
     </div>
   </div>

@@ -619,10 +619,11 @@ function CanvasEditor() {
       createElement(MainMenu.DefaultItems.Help),
       createElement(MainMenu.DefaultItems.ClearCanvas),
       createElement(MainMenu.Separator),
-      createElement(MainMenu.DefaultItems.ToggleTheme, {
-        allowSystemTheme: true,
-        theme: preference.value,
-      }),
+      !props.embedded &&
+        createElement(MainMenu.DefaultItems.ToggleTheme, {
+          allowSystemTheme: true,
+          theme: preference.value,
+        }),
       createElement(MainMenu.DefaultItems.ChangeCanvasBackground),
       !props.embedded &&
         createElement(MainMenu.Group, {
