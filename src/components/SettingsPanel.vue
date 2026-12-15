@@ -444,6 +444,7 @@ onBeforeUnmount(() => {
 .settings-dialog::backdrop {
   background: var(--app-backdrop);
   backdrop-filter: blur(3px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .settings-card {
   display: flex;
@@ -453,9 +454,10 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow: hidden;
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--app-surface);
-  box-shadow: 0 24px 90px var(--app-shadow);
+  box-shadow: var(--shadow-lg);
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 .settings-heading {
   display: flex;
@@ -476,13 +478,21 @@ h2 {
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-muted);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.settings-close:active {
+  transform: scale(0.97);
 }
 .settings-close:hover {
   background: var(--app-hover);
+  color: var(--app-text);
 }
 .settings-layout {
   display: grid;
@@ -504,13 +514,16 @@ h2 {
   gap: 10px;
   padding: 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-muted);
   font: inherit;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .settings-nav button:hover {
   background: var(--app-hover);
@@ -584,6 +597,7 @@ label.settings-row {
   border-radius: 12px;
   background: var(--app-switch);
   pointer-events: none;
+  transition: background-color var(--duration-fast) var(--ease-in-out);
 }
 .settings-switch::after {
   content: "";
@@ -595,7 +609,7 @@ label.settings-row {
   border-radius: 50%;
   background: var(--app-on-accent);
   box-shadow: 0 1px 3px #0002;
-  transition: transform 0.15s;
+  transition: transform var(--duration-fast) var(--ease-in-out);
 }
 input:checked + .settings-switch {
   background: var(--app-switch-active);
@@ -615,11 +629,15 @@ select {
   max-width: 115px;
   padding: 8px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 12px;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 .settings-actions {
   display: flex;
@@ -630,12 +648,22 @@ select {
 .settings-actions button {
   padding: 8px 10px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.settings-actions button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .settings-actions button:hover {
   background: var(--app-hover);

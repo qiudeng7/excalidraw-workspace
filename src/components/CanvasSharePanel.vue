@@ -519,8 +519,9 @@ onBeforeUnmount(() => {
   color: var(--app-text);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 14px;
-  box-shadow: 0 20px 70px var(--app-shadow);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
   font-family:
     Inter,
     -apple-system,
@@ -530,6 +531,8 @@ onBeforeUnmount(() => {
 }
 .share-dialog::backdrop {
   background: var(--app-backdrop);
+  backdrop-filter: blur(2px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .share-card {
   padding: 24px 24px 0;
@@ -555,7 +558,7 @@ h2 {
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--app-hover);
 }
 .share-sections button {
@@ -569,7 +572,7 @@ h2 {
 .share-sections button[aria-pressed="true"] {
   color: var(--app-text);
   background: var(--app-surface);
-  box-shadow: 0 1px 4px var(--app-shadow);
+  box-shadow: var(--shadow-sm);
 }
 .share-body {
   padding: 20px 0;
@@ -578,7 +581,7 @@ h2 {
 .grant-card {
   padding: 14px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   margin-bottom: 18px;
 }
 .grant-fields {
@@ -602,7 +605,7 @@ button {
   font: inherit;
   font-size: 12px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--app-text);
   background: var(--app-surface);
 }
@@ -623,6 +626,16 @@ button {
   padding: 9px 12px;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:hover {
   background: var(--app-hover);
@@ -709,6 +722,7 @@ h3 {
   gap: 10px;
   padding: 12px 0;
   border-bottom: 1px solid var(--app-border);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .resource-list li:last-child {
   border-bottom: 0;
@@ -721,7 +735,7 @@ h3 {
   flex-shrink: 0;
   color: var(--app-muted);
   background: var(--app-hover);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .avatar {
   border-radius: 50%;
@@ -750,7 +764,7 @@ h3 {
   font-weight: 400;
   color: var(--app-muted);
   border: 1px solid var(--app-border);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   padding: 2px 5px;
   margin-left: 8px;
 }
@@ -799,7 +813,7 @@ h3 {
   padding: 12px;
   background: var(--app-selected);
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .copy-row {
   display: flex;

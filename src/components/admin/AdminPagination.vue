@@ -58,6 +58,7 @@ function go(page: number) {
   color: var(--app-muted);
   font-size: 11px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .admin-pagination__buttons {
   display: inline-flex;

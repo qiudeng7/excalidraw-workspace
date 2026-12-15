@@ -37,13 +37,14 @@ const label = computed(() => labels[props.value] ?? props.value);
   height: 20px;
   padding: 0 7px;
   border: 1px solid var(--app-border);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--app-hover);
   color: var(--app-muted);
   font-size: 10px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .admin-badge--active,
 .admin-badge--collaborative {

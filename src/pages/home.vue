@@ -14,11 +14,18 @@
   display: inline-block;
   margin-top: 12px;
   padding: 10px 18px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-accent);
   color: var(--app-on-accent);
   text-decoration: none;
   font-size: 14px;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.workspace-link:active {
+  transform: scale(0.97);
 }
 .workspace-link:hover {
   background: var(--app-accent-hover);

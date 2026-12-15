@@ -200,13 +200,22 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", dismissMenu));
   height: 30px;
   padding: 0 8px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-muted);
   font: inherit;
   font-size: 11px;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.theme-trigger:active {
+  transform: scale(0.97);
 }
 .theme-trigger > svg {
   flex: none;
@@ -230,7 +239,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", dismissMenu));
 .theme-chevron {
   width: 12px;
   height: 12px;
-  transition: transform 0.15s;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .expanded .theme-chevron {
   transform: rotate(180deg);
@@ -247,10 +256,12 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", dismissMenu));
   padding: 4px;
   list-style: none;
   border: 1px solid var(--app-border);
-  border-radius: 7px;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
-  box-shadow: 0 6px 24px var(--app-shadow);
+  box-shadow: var(--shadow-md);
   outline: none;
+  transform-origin: top right;
+  animation: ui-scale-in var(--duration-fast) var(--ease-out);
 }
 .theme-options li {
   display: flex;
@@ -259,10 +270,11 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", dismissMenu));
   min-height: 36px;
   box-sizing: border-box;
   padding: 9px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   color: var(--app-muted);
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .theme-options li > svg {
   flex: none;

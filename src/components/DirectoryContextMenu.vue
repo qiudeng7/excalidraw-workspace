@@ -230,10 +230,11 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   padding: 5px;
   border: 1px solid var(--app-border);
-  border-radius: 9px;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
   color: var(--app-text);
-  box-shadow: 0 8px 28px #0002;
+  box-shadow: var(--shadow-md);
+  animation: ui-scale-in var(--duration-fast) var(--ease-out);
 }
 .selection-summary {
   padding: 6px 12px;
@@ -248,10 +249,17 @@ button {
   color: inherit;
   padding: 8px 12px;
   text-align: left;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:hover,
 button:focus-visible {

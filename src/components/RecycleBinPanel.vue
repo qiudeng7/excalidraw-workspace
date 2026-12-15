@@ -239,6 +239,7 @@ onBeforeUnmount(() => {
 .recycle-dialog::backdrop {
   background: var(--app-backdrop);
   backdrop-filter: blur(3px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .recycle-card {
   width: min(760px, 100%);
@@ -246,10 +247,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--app-surface);
-  box-shadow: 0 24px 90px var(--app-shadow);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 header {
   display: flex;
@@ -323,8 +325,16 @@ button {
   color: var(--app-text);
   background: transparent;
   border: 1px solid var(--app-border);
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   padding: 7px 10px;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:hover {
   background: var(--app-hover);

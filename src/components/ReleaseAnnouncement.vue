@@ -79,11 +79,12 @@ onBeforeUnmount(() => {
   margin: auto;
   padding: 0;
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
-  box-shadow: 0 24px 90px var(--app-shadow);
+  box-shadow: var(--shadow-lg);
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 .release-dialog[open] {
   display: flex;
@@ -92,6 +93,7 @@ onBeforeUnmount(() => {
 .release-dialog::backdrop {
   background: var(--app-backdrop);
   backdrop-filter: blur(3px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 header,
 footer {
@@ -116,8 +118,15 @@ header button {
   border: 0;
   color: var(--app-muted);
   padding: 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+header button:active {
+  transform: scale(0.97);
 }
 header button:hover {
   background: var(--app-hover);
@@ -140,8 +149,15 @@ small {
   background: var(--app-accent);
   color: var(--app-on-accent);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.release-continue:not(:disabled):active {
+  transform: scale(0.97);
 }
 .release-continue:hover {
   background: var(--app-accent-hover);

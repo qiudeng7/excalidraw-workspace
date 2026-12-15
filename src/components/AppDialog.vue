@@ -158,15 +158,18 @@ onBeforeUnmount(() => dialog.value?.close());
 }
 .app-dialog::backdrop {
   background: var(--app-backdrop);
+  backdrop-filter: blur(2px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .app-dialog-card {
   box-sizing: border-box;
   width: min(100%, 420px);
   padding: 24px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: var(--app-surface);
-  box-shadow: 0 20px 70px var(--app-shadow);
+  box-shadow: var(--shadow-lg);
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 .app-dialog-heading {
   display: flex;
@@ -200,24 +203,38 @@ onBeforeUnmount(() => dialog.value?.close());
   width: 100%;
   padding: 11px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: 14px;
   color: var(--app-text);
   background: var(--app-surface);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 .app-dialog input:focus {
-  outline: 2px solid var(--app-focus-ring);
-  outline-offset: 1px;
   border-color: var(--app-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--app-focus-ring);
 }
 .app-dialog button {
   font: inherit;
   font-size: 12px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 9px 15px;
   line-height: 1.4;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.app-dialog button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .app-dialog button:focus-visible {
   outline: 2px solid var(--app-focus);
@@ -232,9 +249,13 @@ onBeforeUnmount(() => dialog.value?.close());
   border: 0;
   background: transparent;
   color: var(--app-subtle);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .app-dialog-close:hover {
   background: var(--app-hover);
+  color: var(--app-text);
 }
 .app-dialog-actions {
   display: flex;
@@ -246,6 +267,7 @@ onBeforeUnmount(() => dialog.value?.close());
   border: 1px solid var(--app-border);
   background: var(--app-surface);
   color: var(--app-muted);
+  box-shadow: var(--shadow-xs);
 }
 .app-dialog-cancel:hover {
   background: var(--app-hover);
@@ -254,6 +276,7 @@ onBeforeUnmount(() => dialog.value?.close());
   border: 1px solid var(--app-accent);
   background: var(--app-accent);
   color: var(--app-on-accent);
+  box-shadow: var(--shadow-xs);
 }
 .app-dialog-confirm:hover {
   background: var(--app-accent-hover);

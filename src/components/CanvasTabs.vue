@@ -150,8 +150,12 @@ watch(
   min-width: 88px;
   height: 32px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   color: var(--app-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .canvas-tab:hover {
   background: var(--app-hover);
@@ -169,13 +173,20 @@ watch(
   padding: 7px 4px 7px 9px;
   flex: 1;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: 12px;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.canvas-tab-select:not(:disabled):active {
+  transform: scale(0.97);
 }
 .canvas-tab-select svg {
   flex: none;
@@ -195,10 +206,17 @@ watch(
   margin: 0 4px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--app-muted);
   background: transparent;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.canvas-tab-close:not(:disabled):active {
+  transform: scale(0.97);
 }
 .canvas-tab-close:hover {
   color: var(--app-text);

@@ -259,6 +259,8 @@ onBeforeUnmount(() => {
 }
 .move-dialog::backdrop {
   background: var(--app-backdrop);
+  backdrop-filter: blur(2px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .move-card {
   width: min(440px, 100%);
@@ -267,8 +269,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
-  box-shadow: 0 20px 70px var(--app-shadow);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 header,
 footer {
@@ -288,9 +291,18 @@ button {
   color: inherit;
   cursor: pointer;
   border: 1px solid var(--app-border);
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   background: transparent;
   padding: 7px 9px;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:hover {
   background: var(--app-hover);
@@ -335,6 +347,7 @@ nav button {
   text-align: left;
   border: 0;
   min-height: 34px;
+  border-radius: var(--radius-md);
 }
 .move-list > button span {
   flex: 1;

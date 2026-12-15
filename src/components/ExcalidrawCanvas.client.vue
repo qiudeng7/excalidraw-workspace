@@ -875,13 +875,14 @@ onBeforeUnmount(() => {
   transform: translateX(-50%);
   padding: 10px 16px;
   border: 1px solid var(--app-success-border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--app-success-bg);
   color: var(--app-success);
   font-size: 13px;
-  box-shadow: 0 4px 16px #0001;
+  box-shadow: var(--shadow-md);
   pointer-events: none;
   max-width: calc(100% - 48px);
+  animation: ui-fade-up var(--duration-normal) var(--ease-out);
 }
 .manual-save-feedback.failed {
   background: var(--app-danger-bg);
@@ -902,13 +903,21 @@ onBeforeUnmount(() => {
   border: 1px solid var(--app-warning-border);
   background: var(--app-surface);
   color: var(--app-text);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 4px 8px;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.save-notice button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .save-notice select {
   border: 1px solid var(--app-warning-border);
   background: var(--app-surface);
   color: var(--app-text);
+  border-radius: var(--radius-sm);
 }
 </style>

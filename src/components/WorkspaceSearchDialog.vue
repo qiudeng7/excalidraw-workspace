@@ -240,13 +240,16 @@ defineExpose({ focusInput });
   max-height: min(720px, calc(100dvh - 48px));
   padding: 0;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   color: var(--app-text);
   background: var(--app-surface);
-  box-shadow: 0 20px 80px #0003;
+  box-shadow: var(--shadow-lg);
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 .workspace-search-dialog::backdrop {
-  background: #0005;
+  background: var(--app-backdrop);
+  backdrop-filter: blur(2px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .search-card {
   display: flex;
@@ -267,6 +270,13 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 header button {
   border: 0;
@@ -278,15 +288,20 @@ header button {
   margin: 8px 18px 0;
   padding: 12px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--app-text);
   background: var(--app-bg);
   font: inherit;
   min-width: 0;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 .search-input:focus {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 1px;
+  border-color: var(--app-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--app-focus-ring);
 }
 .search-scope {
   margin: 10px 18px;
@@ -310,8 +325,9 @@ header button {
   padding: 10px;
   text-align: left;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: transparent;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .result-title {
   border-top: 1px solid var(--app-border);
@@ -367,7 +383,7 @@ footer {
 }
 footer button {
   border: 1px solid var(--app-border);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: var(--app-surface);
   padding: 4px 8px;
 }

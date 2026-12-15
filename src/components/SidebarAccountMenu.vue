@@ -276,12 +276,18 @@ onBeforeUnmount(() => {
   min-height: 44px;
   padding: 5px 7px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.account-trigger:active {
+  transform: scale(0.97);
 }
 .account-trigger:hover,
 .account-menu > button:not(:disabled):hover,
@@ -327,11 +333,13 @@ onBeforeUnmount(() => {
   overflow: auto;
   padding: 5px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
   color: var(--app-text);
-  box-shadow: 0 6px 24px var(--app-shadow);
+  box-shadow: var(--shadow-md);
   outline: none;
+  transform-origin: bottom left;
+  animation: ui-scale-in var(--duration-fast) var(--ease-out);
 }
 .account-details {
   display: flex;
@@ -355,13 +363,20 @@ onBeforeUnmount(() => {
   width: 100%;
   padding: 8px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-text);
   font: inherit;
   font-size: 12px;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.account-menu button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .account-menu button:disabled {
   opacity: 0.45;
@@ -389,10 +404,14 @@ onBeforeUnmount(() => {
   min-height: 34px;
   padding: 6px 4px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--app-surface);
   color: var(--app-muted);
   font-size: 11px;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .account-menu .theme-option > span {
   white-space: nowrap;

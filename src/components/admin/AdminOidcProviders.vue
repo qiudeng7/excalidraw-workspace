@@ -518,12 +518,20 @@ onMounted(load);
   flex: none;
   padding: 7px 10px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.oidc-create:not(:disabled):active {
+  transform: scale(0.97);
 }
 .oidc-create:hover {
   background: var(--app-hover);
@@ -541,6 +549,7 @@ onMounted(load);
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .oidc-table th {
   padding: 0 10px 8px 0;
@@ -555,6 +564,7 @@ onMounted(load);
   padding: 9px 10px 9px 0;
   border-top: 1px solid var(--app-border);
   vertical-align: middle;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .oidc-name {
   display: inline-flex;
@@ -582,12 +592,20 @@ onMounted(load);
 .oidc-row-actions button {
   padding: 5px 8px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--app-muted);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.oidc-row-actions button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .oidc-row-actions button:hover {
   border-color: var(--app-border);
@@ -615,6 +633,7 @@ onMounted(load);
   border-radius: 12px;
   background: var(--app-switch);
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-in-out);
 }
 .oidc-switch span::after {
   content: "";
@@ -626,7 +645,7 @@ onMounted(load);
   border-radius: 50%;
   background: var(--app-on-accent);
   box-shadow: 0 1px 3px #0002;
-  transition: transform 0.15s;
+  transition: transform var(--duration-fast) var(--ease-in-out);
 }
 .oidc-switch input:checked + span {
   background: var(--app-switch-active);
@@ -672,6 +691,7 @@ onMounted(load);
 .oidc-dialog::backdrop {
   background: var(--app-backdrop);
   backdrop-filter: blur(3px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .oidc-card {
   display: flex;
@@ -680,9 +700,10 @@ onMounted(load);
   max-height: min(720px, calc(100dvh - 48px));
   overflow: hidden;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   background: var(--app-surface);
-  box-shadow: 0 24px 90px var(--app-shadow);
+  box-shadow: var(--shadow-lg);
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 .oidc-card-heading {
   display: flex;
@@ -703,10 +724,17 @@ onMounted(load);
   height: 30px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-muted);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.oidc-card-heading button:active {
+  transform: scale(0.97);
 }
 .oidc-card-heading button:hover {
   background: var(--app-hover);
@@ -742,10 +770,14 @@ onMounted(load);
   height: 38px;
   padding: 0 11px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   outline: none;
   background: var(--app-surface);
   color: var(--app-text);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 .oidc-fields input:focus,
 .oidc-fields select:focus {
@@ -776,12 +808,20 @@ onMounted(load);
   flex: none;
   padding: 0 10px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-muted);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.oidc-secret button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .oidc-secret button:hover {
   background: var(--app-hover);
@@ -799,7 +839,7 @@ onMounted(load);
   width: 44px;
   height: 44px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--app-subtle);
 }
 .oidc-icon-preview img {
@@ -811,12 +851,19 @@ onMounted(load);
   align-self: flex-start;
   padding: 6px 10px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.oidc-file:not(:disabled):active {
+  transform: scale(0.97);
 }
 .oidc-file:hover {
   background: var(--app-hover);
@@ -843,12 +890,21 @@ onMounted(load);
 .oidc-card-footer button {
   padding: 8px 14px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.oidc-card-footer button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .oidc-card-footer button:hover {
   background: var(--app-hover);

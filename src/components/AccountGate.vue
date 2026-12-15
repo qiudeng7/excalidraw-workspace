@@ -320,11 +320,15 @@ async function submit() {
   height: 44px;
   padding: 0 14px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font-size: 13px;
   text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 .oidc-login:hover {
   background: var(--app-hover);
@@ -453,6 +457,7 @@ h2 {
   flex-direction: column;
   width: 100%;
   max-width: 336px;
+  animation: ui-fade-up var(--duration-moderate) var(--ease-out);
 }
 .form-kicker {
   font-size: 12px;
@@ -500,13 +505,14 @@ input {
   height: 44px;
   padding: 0 13px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   outline: none;
   background: var(--app-surface);
   color: var(--app-text);
+  box-shadow: var(--shadow-xs);
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 input::placeholder {
   color: var(--app-subtle);
@@ -524,6 +530,16 @@ small {
 button {
   font: inherit;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .primary {
   display: flex;
@@ -532,11 +548,12 @@ button {
   height: 45px;
   padding: 0 15px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-accent);
   color: var(--app-on-accent);
   font-size: 13px;
   margin-top: 26px;
+  box-shadow: var(--shadow-xs);
 }
 .primary:hover {
   background: var(--app-accent-hover);

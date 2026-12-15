@@ -1459,7 +1459,15 @@ button {
   cursor: pointer;
   border: 0;
   background: transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:disabled {
   opacity: 0.4;
@@ -1479,7 +1487,8 @@ button:focus-visible {
   gap: 2px;
   margin-top: 8px;
   padding-inline: 5px;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .section-heading > button {
   display: flex;
@@ -1493,7 +1502,7 @@ button:focus-visible {
   align-self: center;
   padding: 4px 6px;
   border: 1px dashed var(--app-border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 10px;
   line-height: 16px;
   white-space: nowrap;
@@ -1523,10 +1532,13 @@ small {
   display: flex;
   align-items: center;
   min-height: 32px;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   padding-right: 3px;
   touch-action: pan-y;
   user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .resource-list > li:hover,
 .resource-list > li:focus-within {
@@ -1589,6 +1601,11 @@ small {
   height: 28px;
   padding: 2px;
   opacity: 0;
+  border-radius: var(--radius-sm);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
 }
 li:hover .row-action,
 li:focus-within .row-action {
@@ -1631,7 +1648,7 @@ li:focus-within .row-action {
   min-width: 24px;
   padding: 5px;
   border: 1px solid var(--app-focus);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: 13px;
   color: var(--app-text);

@@ -128,21 +128,29 @@ watch(
   overflow-y: auto;
   padding: 5px;
   border: 1px solid var(--app-border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
-  box-shadow: 0 8px 28px #0002;
+  box-shadow: var(--shadow-md);
+  animation: ui-scale-in var(--duration-fast) var(--ease-out);
 }
 button {
   display: block;
   width: 100%;
   padding: 9px 12px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:hover,
 button:focus-visible {

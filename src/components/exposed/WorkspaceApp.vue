@@ -1321,11 +1321,18 @@ async function flushForShare() {
   border: 0;
   padding: 3px 5px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.canvas-path button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .canvas-path button:hover {
   background: var(--app-hover);
@@ -1339,7 +1346,7 @@ async function flushForShare() {
 
 .presence-state {
   border: 1px solid var(--color-border, #d5d5db);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   padding: 3px 6px;
 }
 .realtime-compact {
@@ -1421,15 +1428,18 @@ async function flushForShare() {
   font-size: 12px;
   color: var(--app-muted);
   text-align: left;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .shared-toggle:hover,
 .shared-list a:hover {
   background: var(--app-hover);
-  border-radius: 6px;
 }
 .shared-chevron {
   margin-left: auto;
-  transition: transform 0.15s;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .shared-chevron.expanded {
   transform: rotate(90deg);
@@ -1448,6 +1458,10 @@ async function flushForShare() {
   color: var(--app-muted);
   font-size: 11px;
   text-decoration: none;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .shared-list a > span {
   flex: 1;
@@ -1485,6 +1499,8 @@ async function flushForShare() {
   padding: 10px 18px;
   background: var(--app-accent);
   color: var(--app-on-accent);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .empty-create:hover {
   background: var(--app-accent-hover);
@@ -1538,9 +1554,17 @@ async function flushForShare() {
   color: var(--app-text);
   background: var(--app-surface);
   border: 1px solid var(--app-border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 6px 14px;
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.loading button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .loading button:hover {
   background: var(--app-hover);
@@ -1633,15 +1657,20 @@ async function flushForShare() {
   box-sizing: border-box;
   padding: 9px 58px 9px 10px;
   border: 1px solid var(--app-border);
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 12px;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 .workspace-search-entry input:focus {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 1px;
+  border-color: var(--app-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--app-focus-ring);
 }
 .workspace-search-entry kbd {
   position: absolute;
@@ -1684,10 +1713,15 @@ async function flushForShare() {
   padding: 0 11px;
   height: 38px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-muted);
   text-align: left;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 .workspace-select-wrap > svg {
   flex: none;
@@ -1712,7 +1746,7 @@ async function flushForShare() {
 .workspace-chevron {
   width: 12px;
   height: 12px;
-  transition: transform 0.15s;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .expanded .workspace-chevron {
   transform: rotate(180deg);
@@ -1729,22 +1763,25 @@ async function flushForShare() {
   list-style: none;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 7px;
-  box-shadow: 0 6px 24px var(--app-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   max-height: min(280px, calc(100dvh - 180px));
   overflow-y: auto;
   outline: none;
   overscroll-behavior: contain;
+  transform-origin: top center;
+  animation: ui-scale-in var(--duration-fast) var(--ease-out);
 }
 .workspace-options li {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   color: var(--app-muted);
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .workspace-options li > svg {
   flex: none;
@@ -1792,10 +1829,13 @@ async function flushForShare() {
 .canvas-list li {
   display: flex;
   align-items: center;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   min-height: 32px;
   padding-right: 3px;
   color: var(--app-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .canvas-list li:hover {
   background: var(--app-hover);
@@ -1838,8 +1878,15 @@ async function flushForShare() {
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   outline: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.action-menu summary:active {
+  transform: scale(0.97);
 }
 .action-menu summary::-webkit-details-marker {
   display: none;
@@ -1864,9 +1911,11 @@ async function flushForShare() {
   padding: 4px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  box-shadow: 0 6px 24px var(--app-shadow);
-  border-radius: 7px;
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-lg);
   z-index: 36;
+  transform-origin: top right;
+  animation: ui-scale-in var(--duration-fast) var(--ease-out);
 }
 .menu-popover button {
   display: flex;
@@ -1877,6 +1926,14 @@ async function flushForShare() {
   padding: 9px 8px;
   font-size: 11px;
   white-space: nowrap;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.menu-popover button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .menu-popover .danger {
   color: var(--app-danger);
@@ -1894,12 +1951,19 @@ async function flushForShare() {
 .sidebar-move-status button {
   padding: 4px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--app-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.sidebar-move-status button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .sidebar-move-status button:disabled {
   opacity: 0.4;
@@ -1926,12 +1990,19 @@ async function flushForShare() {
   min-height: 38px;
   padding: 7px 8px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-muted);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.settings-entry:active {
+  transform: scale(0.97);
 }
 .settings-entry:hover,
 .settings-entry:focus-visible {
@@ -1974,8 +2045,15 @@ async function flushForShare() {
   margin-top: 4px;
   padding: 8px;
   background: var(--app-selected);
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   color: var(--app-selected-text);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.current-canvas-shortcut button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .current-canvas-shortcut button span {
   overflow: hidden;
@@ -1995,7 +2073,14 @@ async function flushForShare() {
   padding: 6px 8px;
   color: var(--app-muted);
   border: 1px solid var(--app-border);
-  border-radius: 5px;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.pagination-status button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .pagination-sentinel {
   height: 1px;
@@ -2068,10 +2153,20 @@ button {
   cursor: pointer;
   border: 0;
   background: transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 6px 9px;
   font: inherit;
   color: inherit;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:hover {
   background: var(--app-hover);

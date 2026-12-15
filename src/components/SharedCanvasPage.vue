@@ -373,9 +373,17 @@ async function flushForShare() {
   border: 1px solid var(--app-border);
   background: var(--app-surface);
   color: var(--app-muted);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 7px 9px;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.shared-page button:not(:disabled):active {
+  transform: scale(0.97);
 }
 .local-recovery {
   margin-top: 20px;

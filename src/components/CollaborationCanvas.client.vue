@@ -800,11 +800,12 @@ onBeforeUnmount(() => {
   max-width: calc(100% - 2rem);
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--app-border);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
   color: var(--app-text);
-  box-shadow: 0 2px 8px #0001;
+  box-shadow: var(--shadow-sm);
   font-size: 0.8rem;
+  animation: ui-fade-up var(--duration-normal) var(--ease-out);
 }
 .text-recovery button {
   flex-shrink: 0;
@@ -814,6 +815,13 @@ onBeforeUnmount(() => {
   color: inherit;
   cursor: pointer;
   text-decoration: underline;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+  border-radius: var(--radius-xs);
+}
+.text-recovery button:not(:disabled):active {
+  transform: scale(0.97);
 }
 
 .collaboration-editor {

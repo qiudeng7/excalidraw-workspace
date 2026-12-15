@@ -198,6 +198,7 @@ async function submit() {
 .admin-copy-dialog::backdrop {
   background: var(--app-backdrop);
   backdrop-filter: blur(3px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 .admin-copy-dialog__card {
   display: flex;
@@ -206,10 +207,11 @@ async function submit() {
   max-height: min(640px, calc(100dvh - 48px));
   overflow: hidden;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: var(--app-surface);
-  box-shadow: 0 24px 90px var(--app-shadow);
+  box-shadow: var(--shadow-lg);
   font-size: 13px;
+  animation: ui-scale-in var(--duration-moderate) var(--ease-out);
 }
 .admin-copy-dialog__heading {
   display: flex;
@@ -231,10 +233,17 @@ async function submit() {
   height: 30px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--app-muted);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.admin-copy-dialog__heading button:active {
+  transform: scale(0.97);
 }
 .admin-copy-dialog__heading button:hover {
   background: var(--app-hover);

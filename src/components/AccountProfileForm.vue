@@ -131,7 +131,7 @@ h4 {
   margin: 0 0 20px;
   padding: 12px 14px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--app-bg);
 }
 .profile-current > div {
@@ -163,11 +163,15 @@ input {
   margin-bottom: 10px;
   padding: 10px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 13px;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 input:focus {
   border-color: var(--app-focus);
@@ -195,12 +199,19 @@ input:focus {
 button {
   padding: 10px 18px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-accent);
   color: var(--app-on-accent);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 button:hover {
   background: var(--app-accent-hover);

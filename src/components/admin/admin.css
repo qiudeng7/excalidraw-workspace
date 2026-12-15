@@ -26,9 +26,10 @@
   width: min(440px, 100%);
   padding: 30px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: var(--app-surface);
-  box-shadow: 0 12px 40px var(--app-shadow);
+  box-shadow: var(--shadow-lg);
+  animation: ui-fade-up var(--duration-moderate) var(--ease-out);
 }
 .admin-gate__icon {
   display: grid;
@@ -129,10 +130,13 @@
   gap: 9px;
   min-height: 32px;
   padding: 0 9px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--app-muted);
   font-size: 12px;
   text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .admin-nav__item:hover {
   background: var(--app-hover);
@@ -180,10 +184,17 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-muted);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.admin-menu-toggle:active {
+  transform: scale(0.97);
 }
 .admin-title {
   margin: 2px 0 0;
@@ -244,8 +255,9 @@
   min-width: 0;
   padding: 18px 20px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
+  box-shadow: var(--shadow-xs);
 }
 .admin-card__header {
   display: flex;
@@ -294,12 +306,16 @@
   min-width: 0;
   padding: 0 9px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   outline: none;
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
   font-size: 12px;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 .admin-input:hover,
 .admin-select:hover {
@@ -322,7 +338,7 @@
   min-height: 32px;
   padding: 0 11px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
@@ -331,6 +347,17 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+.admin-btn:not(:disabled):active {
+  transform: scale(0.97);
 }
 .admin-btn:hover {
   border-color: var(--app-border-strong);
@@ -358,7 +385,7 @@
   font-size: 11px;
 }
 .admin-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: default;
 }
 .admin-btn:focus-visible,
@@ -397,12 +424,14 @@
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--app-border);
-  border-radius: 7px;
+  border-radius: var(--radius-lg);
+  background: var(--app-surface);
 }
 .admin-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .admin-table th {
   padding: 9px 12px;
@@ -420,6 +449,7 @@
   border-top: 1px solid var(--app-border);
   color: var(--app-text);
   vertical-align: middle;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 .admin-table tbody tr:first-child td {
   border-top: 0;
@@ -472,7 +502,7 @@
   margin: 0;
   padding: 9px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--app-hover);
   color: var(--app-muted);
   font-size: 12px;
@@ -499,6 +529,7 @@
   color: var(--app-subtle);
   font-size: 12px;
   text-align: center;
+  animation: ui-fade-up var(--duration-normal) var(--ease-out);
 }
 .admin-fields {
   display: flex;
@@ -545,8 +576,9 @@
   gap: 6px;
   padding: 14px 16px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
+  box-shadow: var(--shadow-xs);
 }
 .admin-stat__label {
   color: var(--app-muted);
@@ -557,6 +589,7 @@
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 .admin-stat__hint {
   color: var(--app-subtle);
@@ -570,8 +603,9 @@
 .admin-quick-card {
   padding: 14px 16px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: var(--app-surface);
+  box-shadow: var(--shadow-xs);
 }
 .admin-quick-card h2 {
   margin: 0 0 10px;
@@ -591,6 +625,8 @@
   color: var(--app-text);
   font-size: 12px;
   text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast) var(--ease-out);
 }
 .admin-quick-link:hover {
   text-decoration: underline;
@@ -606,6 +642,8 @@
   z-index: 60;
   border: 0;
   background: var(--app-backdrop);
+  backdrop-filter: blur(2px);
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
 }
 @media (max-width: 920px) {
   .admin-sidebar {
@@ -615,8 +653,8 @@
     left: 0;
     z-index: 70;
     transform: translateX(-100%);
-    transition: transform 0.18s ease;
-    box-shadow: 8px 0 30px var(--app-shadow);
+    transition: transform var(--duration-moderate) var(--ease-out);
+    box-shadow: var(--shadow-lg);
   }
   .admin-sidebar--open {
     transform: translateX(0);
